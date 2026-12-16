@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WashAja — Laundry Kilat & Praktis Banda Aceh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background-color: #0ea5e9;
+      animation: pulseRing 1.8s infinite ease-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- App Shell Container (Mobile-First Responsive) -->
+  <div class="min-h-screen max-w-md mx-auto bg-slate-50 shadow-2xl shadow-slate-300/60 flex flex-col relative pb-24">
+
+    <!-- Top Sticky Header with Live Banda Aceh WIB Clock & Area Selector -->
+    <header class="sticky top-0 z-30 bg-gradient-to-br from-brand-700 via-brand-600 to-sky-500 text-white px-4 pt-3.5 pb-4 rounded-b-3xl shadow-lg shadow-brand-600/20">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-inner">
+            <i data-lucide="waves" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-lg font-extrabold tracking-tight leading-none">WashAja</h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-md">Banda Aceh</span>
+            </div>
+            <p class="text-[11px] text-sky-100 mt-0.5">Jemput • Cuci Bersih • Antar Kilat</p>
+          </div>
+        </div>
+
+        <!-- Live Real-Time WIB Clock Pill -->
+        <div class="bg-slate-900/25 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-1.5 text-right">
+          <div class="flex items-center justify-end gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="live-clock" class="text-xs font-bold font-mono tracking-tight">00:00:00 WIB</span>
+          </div>
+          <p id="live-date" class="text-[10px] text-sky-100 leading-tight mt-0.5">Memuat tanggal...</p>
+        </div>
+      </div>
+
+      <!-- User Location Picker in Banda Aceh -->
+      <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-xl bg-white text-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-sky-100 font-semibold">Lokasi Jemput & Antar</p>
+            <select id="area-selector" onchange="handleAreaChange()" class="bg-transparent text-xs font-bold text-white focus:outline-none truncate w-full cursor-pointer">
+              <option value="darussalam" class="text-slate-800">Kopelma Darussalam (Area Kampus USK & UIN)</option>
+              <option value="simpanglima" class="text-slate-800">Simpang Lima & Kuta Alam (Area Perkantoran)</option>
+              <option value="peunayong" class="text-slate-800">Peunayong & Jl. Ahmad Yani (Pusat Bisnis)</option>
+              <option value="uleekareng" class="text-slate-800">Ulee Kareng & Lambhuk (Kos & Hunian)</option>
+              <option value="batoh" class="text-slate-800">Batoh & Lueng Bata (Area Terminal & Kantor)</option>
+            </select>
+          </div>
+        </div>
+        <i data-lucide="chevron-down" class="w-4 h-4 text-sky-100 shrink-0"></i>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="flex-1 px-4 pt-4 space-y-5">
+
+      <!-- ==================== TAB 1: BERANDA (HOME) ==================== -->
+      <section id="view-home" class="space-y-4">
+
+        <!-- Active Order Quick Floating Banner (if active order exists) -->
+        <div id="home-active-banner" onclick="switchTab('tracking')" class="cursor-pointer bg-white border border-brand-200 rounded-2xl p-3.5 shadow-sm hover:shadow-md transition flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+              <span class="pulse-dot relative flex h-2.5 w-2.5">
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-600"></span>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">Proses Berjalan</span>
+                <span id="banner-order-id" class="text-[11px] font-semibold text-slate-400">#WA-8821</span>
+              </div>
+              <p id="banner-stage-title" class="text-xs font-bold text-slate-800 truncate mt-0.5">Proses Pencucian & Antiseptik</p>
+              <p id="banner-eta-text" class="text-[11px] text-slate-500 truncate">Estimasi selesai: Hari ini, 16:30 WIB</p>
+            </div>
+          </div>
+          <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Promo Banner Slider for Mahasiswa & Pekerja Kantor -->
+        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          <!-- Card 1: Mahasiswa -->
+          <div class="min-w-[85%] bg-gradient-to-r from-indigo-600 to-brand-600 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
+            <div class="relative z-10">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">
+                <i data-lucide="graduation-cap" class="w-3 h-3"></i> Spesial Mahasiswa USK & UIN
+              </span>
+              <h2 class="text-base font-extrabold leading-snug">Diskon 20% Laundry Kiloan Anak Kos!</h2>
+              <p class="text-xs text-indigo-100 mt-1">Gunakan kode <span class="font-mono font-bold bg-white/20 px-1.5 py-0.5 rounded">MAHASISWA20</span> saat checkout.</p>
+              <button onclick="copyPromoCode('MAHASISWA20')" class="mt-3 text-xs font-bold bg-white text-brand-700 px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition">
+                Salin Kode Promo
+              </button>
+            </div>
+            <i data-lucide="shirt" class="w-24 h-24 text-white/10 absolute -right-3 -bottom-3 rotate-12"></i>
+          </div>
+
+          <!-- Card 2: Pekerja Kantor -->
+          <div class="min-w-[85%] bg-gradient-to-r from-slate-800 to-slate-700 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
+            <div class="relative z-10">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full mb-2">
+                <i data-lucide="briefcase" class="w-3 h-3"></i> Paket Pekerja Kantor
+              </span>
+              <h2 class="text-base font-extrabold leading-snug">Kilat 3 Jam & Setrika Uap Kemeja</h2>
+              <p class="text-xs text-slate-300 mt-1">Potongan Rp 5.000 dengan kode <span class="font-mono font-bold bg-white/15 px-1.5 py-0.5 rounded text-amber-300">KANTOREX</span>.</p>
+              <button onclick="copyPromoCode('KANTOREX')" class="mt-3 text-xs font-bold bg-amber-400 text-slate-900 px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition">
+                Salin Kode Promo
+              </button>
+            </div>
+            <i data-lucide="zap" class="w-24 h-24 text-white/10 absolute -right-3 -bottom-3 -rotate-12"></i>
+          </div>
+        </div>
+
+        <!-- Search & Filter Section -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="search-input"
+              type="text"
+              oninput="renderPartners()"
+              placeholder="Cari laundry di Darussalam, Simpang Lima, Peunayong..."
+              class="w-full bg-white border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 shadow-sm"
+            />
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar py-0.5" id="filter-pills">
+            <button data-filter="all" onclick="setFilter('all')" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white shadow-sm whitespace-nowrap transition">
+              Semua Mitra
+            </button>
+            <button data-filter="terdekat" onclick="setFilter('terdekat')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">
+              Terdekat
+            </button>
+            <button data-filter="kilat" onclick="setFilter('kilat')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">
+              Kilat 3 Jam
+            </button>
+            <button data-filter="mahasiswa" onclick="setFilter('mahasiswa')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">
+              Hemat Mahasiswa
+            </button>
+            <button data-filter="kantor" onclick="setFilter('kantor')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">
+              Pekerja Kantor
+            </button>
+          </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800">Mitra Laundry Sekitar Kamu</h3>
+            <p class="text-[11px] text-slate-500">Terverifikasi • Gratis jemput radius 3 km</p>
+          </div>
+          <span id="partner-count" class="text-[11px] font-bold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full">5 Mitra</span>
+        </div>
+
+        <!-- Laundry Partners List -->
+        <div id="partners-list" class="space-y-3.5 pb-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PESANAN AKTIF & TRACKING ==================== -->
+      <section id="view-tracking" class="hidden space-y-4 pb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-800">Pelacakan Proses Laundry</h2>
+            <p class="text-xs text-slate-500">Pantau status pencucian & estimasi selesai secara real-time</p>
+          </div>
+        </div>
+
+        <!-- Order Selector Pills (if user has multiple orders) -->
+        <div id="order-selector-tabs" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+
+        <!-- Active Order Detailed Tracking Card -->
+        <div id="tracking-detail-container" class="space-y-4">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PROMO & PAKET ==================== -->
+      <section id="view-promos" class="hidden space-y-4 pb-6">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-800">Promo & Paket Langganan</h2>
+          <p class="text-xs text-slate-500">Dirancang khusus untuk jadwal padat mahasiswa & pekerja kantor Banda Aceh</p>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Paket 1 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-sky-100 text-brand-600 flex items-center justify-center">
+                  <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Anak Kos USK & UIN</span>
+                  <h3 class="text-sm font-extrabold text-slate-800">Promo Mahasiswa Hemat 20%</h3>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-xl">Aktif</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Berlaku untuk layanan Cuci Komplit Kiloan & Paket Kos Mingguan di seluruh mitra area Darussalam, Ulee Kareng, dan Batoh.
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">MAHASISWA20</span>
+              <button onclick="copyPromoCode('MAHASISWA20')" class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode
+              </button>
+            </div>
+          </div>
+
+          <!-- Paket 2 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <i data-lucide="briefcase" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">ASN & Pekerja Kantor</span>
+                  <h3 class="text-sm font-extrabold text-slate-800">Express Kantor Potongan Rp 5.000</h3>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-xl">Aktif</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Solusi kemeja kerja, blazer, dan seragam dinas rapi bebas kusut dengan setrika uap boiler. Selesai kilat dalam 3–6 jam.
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">KANTOREX</span>
+              <button onclick="copyPromoCode('KANTOREX')" class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode
+              </button>
+            </div>
+          </div>
+
+          <!-- Paket 3 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="truck" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Bebas Ongkir</span>
+                  <h3 class="text-sm font-extrabold text-slate-800">Gratis Jemput Antar Banda Aceh</h3>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-brand-50 text-brand-700 px-2.5 py-1 rounded-xl">Otomatis</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Gratis biaya kurir jemput dan antar untuk pemesanan minimal 3 kg atau layanan satuan di radius 3 km dari mitra laundry pilihanmu.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: AKUN & PROFIL ==================== -->
+      <section id="view-account" class="hidden space-y-4 pb-6">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-600 to-sky-400 text-white font-extrabold text-lg flex items-center justify-center shadow-md">
+            RA
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-extrabold text-slate-800 truncate">Rizky Aulia</h2>
+              <span id="profile-badge" class="text-[10px] font-bold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">Mahasiswa USK</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">+62 812-6900-4412 • Banda Aceh</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">Jl. T. Nyak Arief Lr. Tunggai No. 12, Darussalam</p>
+          </div>
+        </div>
+
+        <!-- Switch Persona Role -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Status Pengguna</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="setPersona('Mahasiswa USK')" id="btn-persona-mhs" class="p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition">
+              <div class="flex items-center gap-2 text-brand-700 font-bold text-xs">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i> Mahasiswa
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Prioritas harga kos & promo KTM</p>
+            </button>
+            <button onclick="setPersona('Pekerja Kantor')" id="btn-persona-kantor" class="p-3 rounded-xl border border-slate-200 bg-white text-left transition">
+              <div class="flex items-center gap-2 text-slate-700 font-bold text-xs">
+                <i data-lucide="briefcase" class="w-4 h-4"></i> Pekerja Kantor
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Prioritas kilat 3 jam & setrika uap</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Info & Support -->
+        <div class="bg-white rounded-2xl divide-y divide-slate-100 border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+              <span class="text-xs font-semibold text-slate-700">Garansi Cuci Terpisah (1 Mesin 1 Pelanggan)</span>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-600">Aktif</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="clock" class="w-4 h-4 text-brand-600"></i>
+              <span class="text-xs font-semibold text-slate-700">Jam Operasional Kurir Banda Aceh</span>
+            </div>
+            <span class="text-[11px] font-bold text-slate-600">07:00 – 22:00 WIB</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="headphones" class="w-4 h-4 text-amber-600"></i>
+              <span class="text-xs font-semibold text-slate-700">Bantuan CS WashAja Aceh</span>
+            </div>
+            <span class="text-[11px] font-bold text-brand-600">Online</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Fixed Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 z-30 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-brand-600 transition">
+        <i data-lucide="store" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">Beranda</span>
+      </button>
+
+      <button onclick="switchTab('tracking')" id="nav-tracking" class="nav-btn relative flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <span id="nav-badge-count" class="absolute top-0.5 right-2.5 w-4 h-4 rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
+        <i data-lucide="loader" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Proses Cuci</span>
+      </button>
+
+      <button onclick="switchTab('promos')" id="nav-promos" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <i data-lucide="ticket-percent" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Promo</span>
+      </button>
+
+      <button onclick="switchTab('account')" id="nav-account" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Akun</span>
+      </button>
+    </nav>
+
+    <!-- ==================== ORDER MODAL DRAWER ==================== -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden">
+      <!-- Backdrop -->
+      <div onclick="closeOrderModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+
+      <!-- Modal Sheet -->
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white rounded-t-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="modal-partner-badge" class="text-[10px] font-bold uppercase tracking-wider bg-brand-100 text-brand-700 px-2 py-0.5 rounded-md">Mitra Terverifikasi</span>
+              <span id="modal-partner-rating" class="text-xs font-bold text-amber-600 flex items-center gap-0.5">★ 4.9</span>
+            </div>
+            <h3 id="modal-partner-name" class="text-base font-extrabold text-slate-900 mt-1 truncate">Nama Laundry</h3>
+            <p id="modal-partner-address" class="text-xs text-slate-500 mt-0.5 leading-snug">Alamat lengkap...</p>
+            <a id="modal-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700 mt-1.5 bg-brand-50 px-2.5 py-1 rounded-lg">
+              <i data-lucide="map-pinned" class="w-3.5 h-3.5"></i> Buka Lokasi di Google Maps
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+          <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-slate-200/70 text-slate-600 flex items-center justify-center shrink-0 hover:bg-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Modal Scrollable Form -->
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          <!-- Service Selection -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Layanan Laundry</label>
+            <div id="modal-services-list" class="space-y-2">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Quantity / Weight Stepper -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <p id="qty-label" class="text-xs font-bold text-slate-800">Perkiraan Berat Cucian (Kg)</p>
+              <p class="text-[11px] text-slate-500">Kurir akan menimbang ulang secara digital saat jemput</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="adjustQty(-1)" class="w-8 h-8 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-700 flex items-center justify-center shadow-xs active:scale-95">-</button>
+              <span id="order-qty" class="w-8 text-center text-sm font-extrabold text-slate-900">3</span>
+              <button type="button" onclick="adjustQty(1)" class="w-8 h-8 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center shadow-xs active:scale-95">+</button>
+            </div>
+          </div>
+
+          <!-- Pickup Address & Notes -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Detail Penjemputan</label>
+            <div>
+              <input id="order-address" type="text" value="Jl. T. Nyak Arief Lr. Tunggai No. 12, Kopelma Darussalam, Banda Aceh" placeholder="Masukkan alamat lengkap / nama kos / kantor..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Waktu Jemput</label>
+                <select id="order-pickup-slot" onchange="updateOrderSummary()" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-brand-500">
+                  <option value="now">Sekarang (Kurir ±15 mnt)</option>
+                  <option value="1">1 Jam Lagi</option>
+                  <option value="2">Sore Ini (17:00 WIB)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kode Promo</label>
+                <div class="flex gap-1">
+                  <input id="order-promo-input" type="text" placeholder="MAHASISWA20" class="w-full uppercase bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-brand-500" />
+                  <button type="button" onclick="applyOrderPromo()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-white text-[11px] font-bold shrink-0">Pakai</button>
+                </div>
+              </div>
+            </div>
+            <input id="order-notes" type="text" placeholder="Catatan khusus (misal: pisahkan kemeja putih, pewangi sakura)..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-brand-500" />
+          </div>
+
+          <!-- Real-Time Estimated Completion Box -->
+          <div class="bg-gradient-to-r from-brand-50 to-sky-50 border border-brand-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold text-brand-700 uppercase tracking-wider">Estimasi Selesai & Diantar</p>
+                <p id="modal-eta-display" class="text-xs font-extrabold text-slate-900 mt-0.5">Hari ini, Pukul 19:30 WIB</p>
+              </div>
+            </div>
+            <span id="modal-duration-pill" class="text-[11px] font-bold bg-white text-brand-700 px-2.5 py-1 rounded-lg border border-brand-200 shrink-0">6 Jam</span>
+          </div>
+
+          <!-- Price Breakdown -->
+          <div class="bg-slate-50 rounded-2xl p-3.5 space-y-1.5 text-xs border border-slate-200/70">
+            <div class="flex justify-between text-slate-600">
+              <span id="summary-service-line">Cuci Komplit (3 kg)</span>
+              <span id="summary-subtotal" class="font-semibold">Rp 18.000</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Biaya Jemput & Antar Banda Aceh</span>
+              <span class="font-bold text-emerald-600">GRATIS</span>
+            </div>
+            <div id="summary-discount-row" class="hidden justify-between text-emerald-600 font-semibold">
+              <span id="summary-discount-label">Diskon Promo</span>
+              <span id="summary-discount-amount">-Rp 0</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+              <span>Total Estimasi Bayar</span>
+              <span id="summary-total" class="text-brand-700">Rp 18.000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer CTA -->
+        <div class="p-4 border-t border-slate-100 bg-white">
+          <button onclick="submitNewOrder()" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Pesan Penjemputan Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div class="bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-semibold border border-white/10">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="toast-message">Notifikasi</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MITRA LAUNDRY DI BANDA ACEH (DETAIL ALAMAT & LINK GOOGLE MAPS)
+    // =========================================================================
+    const LAUNDRY_PARTNERS = [
+      {
+        id: 'darussalam-express',
+        name: 'Darussalam Express Laundry',
+        neighborhood: 'Kopelma Darussalam',
+        address: 'Jl. T. Nyak Arief No. 45, Kopelma Darussalam, Kec. Syiah Kuala, Kota Banda Aceh, Aceh 23111',
+        gmapsQuery: 'https://www.google.com/maps/search/?api=1&query=Jl.+Teuku+Nyak+Arief+Kopelma+Darussalam+Banda+Aceh',
+        rating: 4.9,
+        reviews: 342,
+        baseDistanceKm: 0.6,
+        areaDistances: { darussalam: 0.6, simpanglima: 4.2, peunayong: 4.8, uleekareng: 2.9, batoh: 6.1 },
+        targetSegment: 'Mahasiswa USK & UIN',
+        tags: ['mahasiswa', 'kilat'],
+        openHours: '07:00 – 22:00 WIB',
+        pricePerKg: 6000,
+        fastestHours: 3,
+        badge: 'Favorit Mahasiswa USK',
+        services: [
+          { id: 'kiloan-komplit', name: 'Cuci Komplit + Setrika Uap', unit: 'kg', price: 6000, durationHours: 8, desc: 'Cuci bersih, pengering higienis, setrika rapi & parfum' },
+          { id: 'kilat-3jam', name: 'Kilat 3 Jam Selesai (Skripsi/Sidang)', unit: 'kg', price: 12000, durationHours: 3, desc: 'Prioritas mesin khusus 1 pelanggan selesai 3 jam' },
+          { id: 'paket-kos', name: 'Paket Anak Kos Hemat (Lipat Rapi)', unit: 'kg', price: 5000, durationHours: 12, desc: 'Cuci kering lipat wangi tanpa setrika' },
+          { id: 'jas-almamater', name: 'Cuci Jas Almamater / Blazer Satuan', unit: 'pcs', price: 15000, durationHours: 6, desc: 'Perawatan khusus bahan jas & almamater kampus' }
+        ]
+      },
+      {
+        id: 'simpang-lima-care',
+        name: 'Simpang Lima Clean & Care',
+        neighborhood: 'Simpang Lima, Kuta Alam',
+        address: 'Jl. Tgk. H. M. Daud Beureueh No. 18, Bandar Baru, Kec. Kuta Alam, Kota Banda Aceh 23126',
+        gmapsQuery: 'https://www.google.com/maps/search/?api=1&query=Jl.+Tgk.+Daud+Beureueh+Simpang+Lima+Banda+Aceh',
+        rating: 4.9,
+        reviews: 289,
+        baseDistanceKm: 1.4,
+        areaDistances: { darussalam: 4.1, simpanglima: 0.5, peunayong: 1.3, uleekareng: 2.7, batoh: 3.2 },
+        targetSegment: 'Pekerja Kantor & ASN',
+        tags: ['kantor', 'kilat'],
+        openHours: '06:30 – 21:30 WIB',
+        pricePerKg: 8000,
+        fastestHours: 3,
+        badge: 'Spesialis Setrika Uap Kantor',
+        services: [
+          { id: 'kantor-express', name: 'Office Express 3 Jam (Kemeja & Celana)', unit: 'kg', price: 14000, durationHours: 3, desc: 'Setrika uap boiler anti-kilap, siap pakai rapat' },
+          { id: 'komplit-premium', name: 'Cuci Komplit Antibakteri', unit: 'kg', price: 8000, durationHours: 6, desc: 'Deterjen cair premium + pelembut hypoallergenic' },
+          { id: 'kemeja-satuan', name: 'Satuan Kemeja Kerja / Batik (Hanger)', unit: 'pcs', price: 10000, durationHours: 4, desc: 'Dikemas rapi menggunakan hanger & cover plastik' },
+          { id: 'setelan-jas', name: 'Dry Clean Setelan Jas / Seragam Dinas', unit: 'pcs', price: 25000, durationHours: 8, desc: 'Perawatan dry-clean menjaga bentuk kerah & bahu' }
+        ]
+      },
+      {
+        id: 'peunayong-kilat',
+        name: 'Peunayong Kilat Laundry',
+        neighborhood: 'Peunayong, Pusat Bisnis',
+        address: 'Jl. Ahmad Yani No. 27, Peunayong, Kec. Kuta Alam, Kota Banda Aceh 23122',
+        gmapsQuery: 'https://www.google.com/maps/search/?api=1&query=Jl.+Ahmad+Yani+Peunayong+Banda+Aceh',
+        rating: 4.8,
+        reviews: 215,
+        baseDistanceKm: 2.1,
+        areaDistances: { darussalam: 4.9, simpanglima: 1.4, peunayong: 0.4, uleekareng: 3.6, batoh: 3.8 },
+        targetSegment: 'Pekerja Kantor & Ruko',
+        tags: ['kantor', 'kilat'],
+        openHours: '07:00 – 22:00 WIB',
+        pricePerKg: 7500,
+        fastestHours: 3,
+        badge: 'Antar Jemput Cepat Pusat Kota',
+        services: [
+          { id: 'kilat-peunayong', name: 'Express 3 Jam Pusat Kota', unit: 'kg', price: 13500, durationHours: 3, desc: 'Cocok untuk pekerja shift & perjalanan dinas' },
+          { id: 'reguler-kantor', name: 'Cuci Setrika Uap Reguler', unit: 'kg', price: 7500, durationHours: 6, desc: 'Selesai di hari yang sama untuk order sebelum 14:00' },
+          { id: 'satuan-kerja', name: 'Satuan Kemeja / Celana Bahan', unit: 'pcs', price: 9000, durationHours: 4, desc: 'Lipat rapi atau gantung hanger sesuai permintaan' }
+        ]
+      },
+      {
+        id: 'ulee-kareng-wash',
+        name: 'Ulee Kareng Wash & Fold',
+        neighborhood: 'Lambhuk, Ulee Kareng',
+        address: 'Jl. T. Iskandar No. 112, Lambhuk, Kec. Ulee Kareng, Kota Banda Aceh 23118',
+        gmapsQuery: 'https://www.google.com/maps/search/?api=1&query=Jl.+T.+Iskandar+Ulee+Kareng+Banda+Aceh',
+        rating: 4.8,
+        reviews: 198,
+        baseDistanceKm: 2.4,
+        areaDistances: { darussalam: 2.8, simpanglima: 2.6, peunayong: 3.5, uleekareng: 0.5, batoh: 3.9 },
+        targetSegment: 'Mahasiswa & Pekerja',
+        tags: ['mahasiswa', 'kantor'],
+        openHours: '07:30 – 21:30 WIB',
+        pricePerKg: 6500,
+        fastestHours: 4,
+        badge: 'Wangi Tahan Lama 14 Hari',
+        services: [
+          { id: 'komplit-uk', name: 'Cuci Komplit Wangi Sakura', unit: 'kg', price: 6500, durationHours: 7, desc: 'Cuci terpisah + setrika uap + parfum pilihan' },
+          { id: 'kilat-4jam', name: 'Express 4 Jam Selesai', unit: 'kg', price: 11000, durationHours: 4, desc: 'Proses cepat tanpa antre' },
+          { id: 'bedcover', name: 'Cuci Bedcover / Selimut Kos', unit: 'pcs', price: 22000, durationHours: 10, desc: 'Pengeringan UV anti-tungau & bau apek' }
+        ]
+      },
+      {
+        id: 'batoh-student-hub',
+        name: 'Batoh Student & Office Laundry Hub',
+        neighborhood: 'Batoh, Lueng Bata',
+        address: 'Jl. Dr. Mr. Mohd Hasan No. 88, Batoh, Kec. Lueng Bata, Kota Banda Aceh 23245',
+        gmapsQuery: 'https://www.google.com/maps/search/?api=1&query=Jl.+Dr.+Mr.+Mohd+Hasan+Batoh+Banda+Aceh',
+        rating: 4.7,
+        reviews: 176,
+        baseDistanceKm: 3.1,
+        areaDistances: { darussalam: 6.0, simpanglima: 3.1, peunayong: 3.7, uleekareng: 3.8, batoh: 0.5 },
+        targetSegment: 'Mahasiswa & Area Batoh',
+        tags: ['mahasiswa'],
+        openHours: '07:00 – 22:00 WIB',
+        pricePerKg: 5500,
+        fastestHours: 4,
+        badge: 'Tarif Paling Hemat Banda Aceh',
+        services: [
+          { id: 'hemat-batoh', name: 'Cuci Komplit Mahasiswa Hemat', unit: 'kg', price: 5500, durationHours: 8, desc: 'Harga bersahabat untuk cucian harian anak kos' },
+          { id: 'kilat-batoh', name: 'Kilat 4 Jam Selesai', unit: 'kg', price: 10500, durationHours: 4, desc: 'Selesai cepat untuk kebutuhan mendadak' },
+          { id: 'kemeja-batoh', name: 'Setrika Uap Kemeja / Seragam', unit: 'pcs', price: 8500, durationHours: 5, desc: 'Rapi siap kerja keesokan pagi' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. TAHAPAN PROSES PENCUCIAN (WASHING STAGES)
+    // =========================================================================
+    const WASHING_STAGES = [
+      {
+        title: 'Pesanan Diterima & Kurir Menuju Lokasi',
+        desc: 'Kurir WashAja sedang menuju alamat penjemputanmu di Banda Aceh.',
+        icon: 'bike'
+      },
+      {
+        title: 'Cucian Dijemput & Ditimbang Digital',
+        desc: 'Pakaian telah diterima kurir, ditimbang transparan, dan diberi tag ID anti-tukar.',
+        icon: 'scale'
+      },
+      {
+        title: 'Proses Pencucian & Antiseptik',
+        desc: 'Dicuci terpisah (1 mesin 1 pelanggan) dengan deterjen antibakteri.',
+        icon: 'waves'
+      },
+      {
+        title: 'Pengeringan Higienis & Setrika Uap',
+        desc: 'Dikeringkan dengan mesin pengering suhu terkontrol & disetrika uap rapi.',
+        icon: 'flame'
+      },
+      {
+        title: 'Quality Control, Parfum & Packing',
+        desc: 'Pengecekan jumlah pakaian, pemberian parfum pilihan, dan pengemasan rapi.',
+        icon: 'sparkles'
+      },
+      {
+        title: 'Kurir Mengantar ke Lokasimu',
+        desc: 'Cucian bersih dan wangi sedang dalam perjalanan menuju alamat pengantaran.',
+        icon: 'truck'
+      },
+      {
+        title: 'Selesai & Diterima Pelanggan',
+        desc: 'Pesanan selesai! Terima kasih telah mempercayakan cucianmu pada WashAja.',
+        icon: 'check-circle-2'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE APLIKASI & PESANAN AKTIF AWAL
+    // =========================================================================
+    let currentArea = 'darussalam';
+    let currentFilter = 'all';
+    let selectedPartner = null;
+    let selectedService = null;
+    let orderQty = 3;
+    let appliedPromo = null;
+    let activeOrderIndex = 0;
+
+    // Inisialisasi 1 pesanan aktif realistis agar pengguna langsung melihat fitur pelacakan
+    function createInitialOrders() {
+      const now = new Date();
+      const createdTime = new Date(now.getTime() - 95 * 60 * 1000); // 1 jam 35 menit lalu
+      const etaTime = new Date(now.getTime() + 145 * 60 * 1000);    // 2 jam 25 menit lagi
+
+      return [
+        {
+          id: 'WA-8821',
+          partnerId: 'darussalam-express',
+          partnerName: 'Darussalam Express Laundry',
+          partnerGmaps: 'https://www.google.com/maps/search/?api=1&query=Jl.+Teuku+Nyak+Arief+Kopelma+Darussalam+Banda+Aceh',
+          serviceName: 'Cuci Komplit + Setrika Uap',
+          qty: 4,
+          unit: 'kg',
+          totalPrice: 19200,
+          promoUsed: 'MAHASISWA20',
+          address: 'Jl. T. Nyak Arief Lr. Tunggai No. 12, Kopelma Darussalam',
+          courierName: 'Bang Fadli (BL 4821 JG)',
+          currentStage: 2, // Sedang tahap ke-3: Proses Pencucian & Antiseptik
+          stageTimestamps: [
+            formatTimeWIB(new Date(createdTime.getTime())),
+            formatTimeWIB(new Date(createdTime.getTime() + 18 * 60 * 1000)),
+            formatTimeWIB(new Date(createdTime.getTime() + 42 * 60 * 1000))
+          ],
+          etaTimestamp: etaTime.getTime()
+        }
+      ];
+    }
+
+    let orders = createInitialOrders();
+
+    // =========================================================================
+    // 4. JAM REAL-TIME WIB & FORMATTER WAKTU
+    // =========================================================================
+    function formatTimeWIB(dateObj) {
+      const hours = String(dateObj.getHours()).padStart(2, '0');
+      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${hours}:${minutes} WIB`;
+    }
+
+    function formatFullClockWIB(dateObj) {
+      const hours = String(dateObj.getHours()).padStart(2, '0');
+      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+      const seconds = String(dateObj.getSeconds()).padStart(2, '0');
+      return `${hours}:${minutes}:${seconds} WIB`;
+    }
+
+    function formatIndonesianDate(dateObj) {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function formatEtaLabel(targetTimestamp) {
+      const now = new Date();
+      const target = new Date(targetTimestamp);
+      const isToday = now.toDateString() === target.toDateString();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      const isTomorrow = tomorrow.toDateString() === target.toDateString();
+
+      const dayPrefix = isToday ? 'Hari ini' : (isTomorrow ? 'Besok' : formatIndonesianDate(target));
+      return `${dayPrefix}, Pukul ${formatTimeWIB(target)}`;
+    }
+
+    function formatCurrency(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function updateRealTimeClock() {
+      const now = new Date();
+      const clockEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date');
+      if (clockEl) clockEl.textContent = formatFullClockWIB(now);
+      if (dateEl) dateEl.textContent = formatIndonesianDate(now);
+
+      // Update countdown di halaman tracking jika ada pesanan aktif
+      const countdownEl = document.getElementById('tracking-countdown');
+      const currentOrder = orders[activeOrderIndex];
+      if (countdownEl && currentOrder) {
+        if (currentOrder.currentStage >= WASHING_STAGES.length - 1) {
+          countdownEl.textContent = '00j 00m 00d (Selesai)';
+        } else {
+          const diffMs = Math.max(0, currentOrder.etaTimestamp - now.getTime());
+          const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+          const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+          const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+          countdownEl.textContent = `${String(hrs).padStart(2, '0')}j ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}d`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDER DAFTAR MITRA LAUNDRY DI BERANDA
+    // =========================================================================
+    function handleAreaChange() {
+      currentArea = document.getElementById('area-selector').value;
+      const areaDefaultAddresses = {
+        darussalam: 'Jl. T. Nyak Arief Lr. Tunggai No. 12, Kopelma Darussalam, Banda Aceh',
+        simpanglima: 'Jl. Tgk. H. M. Daud Beureueh No. 24, Simpang Lima, Banda Aceh',
+        peunayong: 'Jl. Ahmad Yani No. 15, Peunayong, Kuta Alam, Banda Aceh',
+        uleekareng: 'Jl. T. Iskandar Lr. Melati No. 8, Lambhuk, Ulee Kareng, Banda Aceh',
+        batoh: 'Jl. Dr. Mr. Mohd Hasan No. 40, Batoh, Lueng Bata, Banda Aceh'
+      };
+      document.getElementById('order-address').value = areaDefaultAddresses[currentArea];
+      renderPartners();
+      showToast('Lokasi jemput diperbarui ke area ' + document.getElementById('area-selector').selectedOptions[0].text.split('(')[0].trim());
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filterKey) {
+          btn.className = 'filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white shadow-sm whitespace-nowrap transition';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition';
+        }
+      });
+      renderPartners();
+    }
+
+    function renderPartners() {
+      const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+      const listContainer = document.getElementById('partners-list');
+
+      // Hitung jarak dinamis berdasarkan kecamatan terpilih di Banda Aceh
+      let filtered = LAUNDRY_PARTNERS.map(p => ({
+        ...p,
+        dynamicDistance: p.areaDistances[currentArea] ?? p.baseDistanceKm
+      }));
+
+      if (searchQuery) {
+        filtered = filtered.filter(p =>
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.address.toLowerCase().includes(searchQuery) ||
+          p.neighborhood.toLowerCase().includes(searchQuery) ||
+          p.targetSegment.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      if (currentFilter === 'terdekat') {
+        filtered.sort((a, b) => a.dynamicDistance - b.dynamicDistance);
+      } else if (currentFilter === 'kilat') {
+        filtered = filtered.filter(p => p.fastestHours <= 3);
+      } else if (currentFilter === 'mahasiswa') {
+        filtered = filtered.filter(p => p.tags.includes('mahasiswa'));
+      } else if (currentFilter === 'kantor') {
+        filtered = filtered.filter(p => p.tags.includes('kantor'));
+      }
+
+      document.getElementById('partner-count').textContent = `${filtered.length} Mitra`;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
+            <p class="text-sm font-bold text-slate-700">Mitra laundry tidak ditemukan</p>
+            <p class="text-xs text-slate-500 mt-1">Coba ubah kata kunci pencarian atau pilih filter "Semua Mitra".</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(partner => `
+        <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition space-y-3">
+          <!-- Top Row: Name, Badge, Rating -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-bold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md">${partner.badge}</span>
+                <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${partner.targetSegment}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${partner.name}</h4>
+            </div>
+            <div class="flex items-center gap-1 bg-amber-50 border border-amber-200/60 px-2 py-1 rounded-xl shrink-0">
+              <span class="text-amber-500 text-xs">★</span>
+              <span class="text-xs font-extrabold text-slate-800">${partner.rating}</span>
+              <span class="text-[10px] text-slate-500">(${partner.reviews})</span>
+            </div>
+          </div>
+
+          <!-- Detailed Address & Google Maps Direct Link -->
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 space-y-1.5">
+            <div class="flex items-start gap-2">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5"></i>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${partner.address}</p>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+              <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                <i data-lucide="navigation" class="w-3 h-3 text-emerald-600"></i> ${partner.dynamicDistance} km dari lokasimu
+              </span>
+              <a href="${partner.gmapsQuery}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-700 bg-white border border-brand-200 px-2.5 py-1 rounded-lg shadow-2xs active:scale-95 transition">
+                <i data-lucide="map" class="w-3 h-3"></i> Google Maps
+                <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Price, Turnaround & Order CTA -->
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <div>
+              <p class="text-[10px] text-slate-400 font-semibold uppercase">Mulai Dari</p>
+              <div class="flex items-baseline gap-1">
+                <span class="text-sm font-extrabold text-brand-700">${formatCurrency(partner.pricePerKg)}</span>
+                <span class="text-[11px] text-slate-500">/kg • Kilat ${partner.fastestHours} jam</span>
+              </div>
+            </div>
+            <button onclick="openOrderModal('${partner.id}')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm shadow-brand-600/20 flex items-center gap-1.5 active:scale-95 transition">
+              <span>Pesan Sekarang</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. MODAL PEMESANAN ONLINE & PERHITUNGAN ESTIMASI REAL-TIME
+    // =========================================================================
+    function openOrderModal(partnerId) {
+      selectedPartner = LAUNDRY_PARTNERS.find(p => p.id === partnerId);
+      if (!selectedPartner) return;
+
+      selectedService = selectedPartner.services[0];
+      orderQty = selectedService.unit === 'kg' ? 3 : 2;
+      appliedPromo = null;
+      document.getElementById('order-promo-input').value = '';
+
+      // Populate Header Info
+      document.getElementById('modal-partner-badge').textContent = selectedPartner.badge;
+      document.getElementById('modal-partner-rating').textContent = `★ ${selectedPartner.rating} (${selectedPartner.reviews})`;
+      document.getElementById('modal-partner-name').textContent = selectedPartner.name;
+      document.getElementById('modal-partner-address').textContent = selectedPartner.address;
+      document.getElementById('modal-gmaps-link').href = selectedPartner.gmapsQuery;
+
+      renderModalServices();
+      updateOrderSummary();
+
+      document.getElementById('order-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeOrderModal() {
+      document.getElementById('order-modal').classList.add('hidden');
+    }
+
+    function renderModalServices() {
+      const container = document.getElementById('modal-services-list');
+      container.innerHTML = selectedPartner.services.map(srv => {
+        const isSelected = selectedService.id === srv.id;
+        return `
+          <div onclick="selectService('${srv.id}')" class="cursor-pointer p-3 rounded-2xl border-2 transition ${isSelected ? 'border-brand-600 bg-brand-50/50' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-slate-900">${srv.name}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${srv.desc}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs font-extrabold text-brand-700">${formatCurrency(srv.price)}/${srv.unit}</p>
+                <span class="inline-block text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded mt-1">±${srv.durationHours} Jam</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectService(serviceId) {
+      selectedService = selectedPartner.services.find(s => s.id === serviceId);
+      orderQty = selectedService.unit === 'kg' ? 3 : 2;
+      renderModalServices();
+      updateOrderSummary();
+    }
+
+    function adjustQty(delta) {
+      const minQty = selectedService.unit === 'kg' ? 2 : 1;
+      orderQty = Math.max(minQty, orderQty + delta);
+      updateOrderSummary();
+    }
+
+    function applyOrderPromo() {
+      const code = document.getElementById('order-promo-input').value.trim().toUpperCase();
+      if (code === 'MAHASISWA20') {
+        appliedPromo = { code: 'MAHASISWA20', type: 'percent', value: 20, label: 'Diskon Mahasiswa 20%' };
+        showToast('Kode MAHASISWA20 berhasil diterapkan!');
+      } else if (code === 'KANTOREX') {
+        appliedPromo = { code: 'KANTOREX', type: 'flat', value: 5000, label: 'Potongan Kantor Rp 5.000' };
+        showToast('Kode KANTOREX berhasil diterapkan!');
+      } else {
+        appliedPromo = null;
+        showToast('Kode promo tidak valid. Coba MAHASISWA20 atau KANTOREX');
+      }
+      updateOrderSummary();
+    }
+
+    function updateOrderSummary() {
+      if (!selectedService) return;
+
+      document.getElementById('qty-label').textContent = selectedService.unit === 'kg'
+        ? 'Perkiraan Berat Cucian (Kg)'
+        : 'Jumlah Pakaian / Item (Pcs)';
+      document.getElementById('order-qty').textContent = orderQty;
+
+      const subtotal = selectedService.price * orderQty;
+      let discount = 0;
+
+      if (appliedPromo) {
+        discount = appliedPromo.type === 'percent'
+          ? Math.round(subtotal * (appliedPromo.value / 100))
+          : Math.min(subtotal, appliedPromo.value);
+      }
+
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      document.getElementById('summary-service-line').textContent = `${selectedService.name} (${orderQty} ${selectedService.unit})`;
+      document.getElementById('summary-subtotal').textContent = formatCurrency(subtotal);
+
+      const discountRow = document.getElementById('summary-discount-row');
+      if (discount > 0) {
+        discountRow.classList.remove('hidden');
+        discountRow.classList.add('flex');
+        document.getElementById('summary-discount-label').textContent = appliedPromo.label;
+        document.getElementById('summary-discount-amount').textContent = `-${formatCurrency(discount)}`;
+      } else {
+        discountRow.classList.add('hidden');
+        discountRow.classList.remove('flex');
+      }
+
+      document.getElementById('summary-total').textContent = formatCurrency(finalTotal);
+
+      // Hitung Estimasi Selesai Real-Time dari jam saat ini + durasi layanan + jadwal jemput
+      const now = new Date();
+      const pickupSlot = document.getElementById('order-pickup-slot').value;
+      let extraPickupHours = 0.25; // 15 menit kurir jemput
+      if (pickupSlot === '1') extraPickupHours = 1;
+      if (pickupSlot === '2') extraPickupHours = 2.5;
+
+      const totalMs = (selectedService.durationHours + extraPickupHours) * 60 * 60 * 1000;
+      const etaDate = new Date(now.getTime() + totalMs);
+
+      document.getElementById('modal-eta-display').textContent = formatEtaLabel(etaDate.getTime());
+      document.getElementById('modal-duration-pill').textContent = `±${selectedService.durationHours} Jam`;
+    }
+
+    function submitNewOrder() {
+      const addressVal = document.getElementById('order-address').value.trim();
+      if (!addressVal) {
+        showToast('Harap isi alamat penjemputan terlebih dahulu');
+        return;
+      }
+
+      const subtotal = selectedService.price * orderQty;
+      let discount = 0;
+      if (appliedPromo) {
+        discount = appliedPromo.type === 'percent'
+          ? Math.round(subtotal * (appliedPromo.value / 100))
+          : Math.min(subtotal, appliedPromo.value);
+      }
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      const now = new Date();
+      const pickupSlot = document.getElementById('order-pickup-slot').value;
+      let extraPickupHours = pickupSlot === '1' ? 1 : (pickupSlot === '2' ? 2.5 : 0.25);
+      const etaTimestamp = now.getTime() + (selectedService.durationHours + extraPickupHours) * 60 * 60 * 1000;
+
+      const newOrder = {
+        id: 'WA-' + Math.floor(1000 + Math.random() * 9000),
+        partnerId: selectedPartner.id,
+        partnerName: selectedPartner.name,
+        partnerGmaps: selectedPartner.gmapsQuery,
+        serviceName: selectedService.name,
+        qty: orderQty,
+        unit: selectedService.unit,
+        totalPrice: finalTotal,
+        promoUsed: appliedPromo ? appliedPromo.code : null,
+        address: addressVal,
+        courierName: 'Bang Reza (BL 5109 AJ)',
+        currentStage: 0, // Tahap 1: Pesanan Diterima & Kurir Menuju Lokasi
+        stageTimestamps: [formatTimeWIB(now)],
+        etaTimestamp: etaTimestamp
+      };
+
+      orders.unshift(newOrder);
+      activeOrderIndex = 0;
+      closeOrderModal();
+      updateHomeActiveBanner();
+      switchTab('tracking');
+      showToast(`Pesanan ${newOrder.id} dibuat! Kurir menuju lokasimu.`);
+    }
+
+    // =========================================================================
+    // 7. PELACAKAN TAHAPAN PROSES PENCUCIAN REAL-TIME
+    // =========================================================================
+    function updateHomeActiveBanner() {
+      const banner = document.getElementById('home-active-banner');
+      const badge = document.getElementById('nav-badge-count');
+      if (orders.length === 0) {
+        banner.classList.add('hidden');
+        badge.classList.add('hidden');
+        return;
+      }
+
+      const activeOrd = orders[0];
+      const stageInfo = WASHING_STAGES[activeOrd.currentStage];
+      banner.classList.remove('hidden');
+      badge.classList.remove('hidden');
+      badge.textContent = orders.length;
+
+      document.getElementById('banner-order-id').textContent = `#${activeOrd.id} • ${activeOrd.partnerName}`;
+      document.getElementById('banner-stage-title').textContent = stageInfo.title;
+      document.getElementById('banner-eta-text').textContent = `Estimasi selesai: ${formatEtaLabel(activeOrd.etaTimestamp)}`;
+    }
+
+    function selectActiveOrder(idx) {
+      activeOrderIndex = idx;
+      renderTrackingView();
+    }
+
+    function advanceOrderStage() {
+      const ord = orders[activeOrderIndex];
+      if (!ord) return;
+
+      if (ord.currentStage < WASHING_STAGES.length - 1) {
+        ord.currentStage += 1;
+        ord.stageTimestamps[ord.currentStage] = formatTimeWIB(new Date());
+        updateHomeActiveBanner();
+        renderTrackingView();
+        showToast(`Status diperbarui: ${WASHING_STAGES[ord.currentStage].title}`);
+      }
+    }
+
+    function renderTrackingView() {
+      const tabsContainer = document.getElementById('order-selector-tabs');
+      const detailContainer = document.getElementById('tracking-detail-container');
+
+      if (orders.length === 0) {
+        tabsContainer.innerHTML = '';
+        detailContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
+            <p class="text-sm font-bold text-slate-800">Belum ada pesanan aktif</p>
+            <p class="text-xs text-slate-500 mt-1">Pilih mitra laundry di Beranda untuk mulai memesan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Render Order Selector Pills
+      tabsContainer.innerHTML = orders.map((o, idx) => `
+        <button onclick="selectActiveOrder(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${idx === activeOrderIndex ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+          #${o.id} • ${o.partnerName.split(' ')[0]}
+        </button>
+      `).join('');
+
+      const ord = orders[activeOrderIndex];
+      const isCompleted = ord.currentStage >= WASHING_STAGES.length - 1;
+      const progressPercent = Math.round(((ord.currentStage + 1) / WASHING_STAGES.length) * 100);
+
+      detailContainer.innerHTML = `
+        <!-- Top ETA & Countdown Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 text-white rounded-3xl p-4 shadow-lg space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 text-sky-200 px-2.5 py-0.5 rounded-full">Order #${ord.id}</span>
+              <h3 class="text-base font-extrabold mt-1">${ord.partnerName}</h3>
+              <p class="text-xs text-slate-300">${ord.serviceName} (${ord.qty} ${ord.unit})</p>
+            </div>
+            <a href="${ord.partnerGmaps}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-300"></i> Lokasi Mitra
+            </a>
+          </div>
+
+          <!-- Estimated Completion & Live Countdown -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">Estimasi Selesai</p>
+              <p class="text-xs font-extrabold text-white mt-0.5">${formatEtaLabel(ord.etaTimestamp)}</p>
+            </div>
+            <div class="border-l border-white/15 pl-3">
+              <p class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">Sisa Waktu Real-Time</p>
+              <p id="tracking-countdown" class="text-xs font-mono font-extrabold text-amber-300 mt-0.5">Menghitung...</p>
+            </div>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold text-sky-100">
+              <span>Progres Pencucian</span>
+              <span>${progressPercent}%</span>
+            </div>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Courier & Address Info -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+              <i data-lucide="bike" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Kurir Penjemput & Pengantar</p>
+              <p class="text-xs font-extrabold text-slate-800 truncate">${ord.courierName}</p>
+              <p class="text-[11px] text-slate-500 truncate">${ord.address}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[10px] text-slate-400 font-semibold">Total Bayar</p>
+            <p class="text-xs font-extrabold text-brand-700">${formatCurrency(ord.totalPrice)}</p>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Washing Timeline -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Tahapan Proses Pencucian</h4>
+            ${!isCompleted ? `
+              <button onclick="advanceOrderStage()" class="text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-xl flex items-center gap-1 transition active:scale-95">
+                <i data-lucide="fast-forward" class="w-3 h-3"></i> Simulasi Tahap Berikutnya
+              </button>
+            ` : `
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-xl">Selesai</span>
+            `}
+          </div>
+
+          <div class="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+            ${WASHING_STAGES.map((stage, index) => {
+              const isDone = index < ord.currentStage;
+              const isCurrent = index === ord.currentStage;
+              const timestamp = ord.stageTimestamps[index] || '';
+
+              let dotClass = 'bg-slate-200 text-slate-400 border-white';
+              if (isDone) dotClass = 'bg-emerald-500 text-white border-emerald-100';
+              if (isCurrent) dotClass = 'bg-brand-600 text-white border-brand-200 ring-4 ring-brand-500/20';
+
+              return `
+                <div class="relative flex items-start justify-between gap-2 ${!isDone && !isCurrent ? 'opacity-50' : ''}">
+                  <!-- Timeline Node -->
+                  <div class="absolute -left-6 w-6 h-6 rounded-full border-2 flex items-center justify-center ${dotClass} transition-all">
+                    <i data-lucide="${isDone ? 'check' : stage.icon}" class="w-3 h-3"></i>
+                  </div>
+
+                  <div class="min-w-0 pr-2">
+                    <div class="flex items-center gap-1.5">
+                      <p class="text-xs font-extrabold ${isCurrent ? 'text-brand-700' : 'text-slate-800'}">${stage.title}</p>
+                      ${isCurrent ? '<span class="text-[9px] font-extrabold uppercase bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded">Saat Ini</span>' : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${stage.desc}</p>
+                  </div>
+
+                  <span class="text-[10px] font-mono font-bold ${timestamp ? 'text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md' : 'text-slate-400'} shrink-0">
+                    ${timestamp || 'Menunggu'}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+      updateRealTimeClock();
+    }
+
+    // =========================================================================
+    // 8. NAVIGASI TAB & UTILITAS UI
+    // =========================================================================
+    function switchTab(tabName) {
+      const views = ['home', 'tracking', 'promos', 'account'];
+      views.forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (v === tabName) {
+          section.classList.remove('hidden');
+          navBtn.classList.remove('text-slate-400');
+          navBtn.classList.add('text-brand-600');
+        } else {
+          section.classList.add('hidden');
+          navBtn.classList.remove('text-brand-600');
+          navBtn.classList.add('text-slate-400');
+        }
+      });
+
+      if (tabName === 'tracking') {
+        renderTrackingView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPersona(personaLabel) {
+      document.getElementById('profile-badge').textContent = personaLabel;
+      const btnMhs = document.getElementById('btn-persona-mhs');
+      const btnKantor = document.getElementById('btn-persona-kantor');
+
+      if (personaLabel.includes('Mahasiswa')) {
+        btnMhs.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition';
+        btnKantor.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition';
+        setFilter('mahasiswa');
+      } else {
+        btnKantor.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition';
+        btnMhs.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition';
+        setFilter('kantor');
+      }
+      showToast(`Mode profil diubah ke ${personaLabel}`);
+    }
+
+    function copyPromoCode(code) {
+      const tempInput = document.createElement('input');
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Kode promo "${code}" disalin ke clipboard!`);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toastBox = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      toastBox.classList.remove('opacity-0', '-translate-y-2');
+      toastBox.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBox.classList.remove('opacity-100', 'translate-y-0');
+        toastBox.classList.add('opacity-0', '-translate-y-2');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 9. INISIALISASI APLIKASI SAAT LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateRealTimeClock();
+      setInterval(updateRealTimeClock, 1000);
+      renderPartners();
+      updateHomeActiveBanner();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
