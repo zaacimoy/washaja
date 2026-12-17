@@ -406,6 +406,7 @@
               <span id="modal-partner-badge" class="text-[10px] font-bold uppercase tracking-wider bg-brand-100 text-brand-700 px-2 py-0.5 rounded-md">Mitra Terverifikasi</span>
               <span id="modal-partner-distance" class="text-[10px] font-bold bg-slate-200/80 text-slate-700 px-2 py-0.5 rounded-md">0.6 km</span>
               <span id="modal-partner-rating" class="text-xs font-bold text-amber-600 flex items-center gap-0.5">★ 4.9</span>
+              <span id="modal-partner-queue"></span>
             </div>
             <h3 id="modal-partner-name" class="text-base font-extrabold text-slate-900 mt-1 truncate">Nama Laundry</h3>
             <p id="modal-partner-address" class="text-xs text-slate-500 mt-0.5 leading-snug">Alamat lengkap...</p>
@@ -526,290 +527,261 @@
               <span id="summary-addon" class="font-semibold text-slate-800">Rp 0</span>
             </div>
             <div class="flex justify-between text-slate-600">
-              <span id="summary-delivery-label">Ongkir Jemput & Antar</span>
-              <span id="summary-delivery" class="font-bold text-slate-800">Rp 0</span>
+              <span>Ongkir Jemput & Antar (<span id="summary-distance">0.6 km</span> × Rp 2.000)</span>
+              <span id="summary-shipping" class="font-semibold text-slate-800">Rp 1.200</span>
             </div>
-            <div class="flex justify-between text-emerald-600 hidden" id="summary-discount-row">
-              <span>Diskon Promo</span>
-              <span id="summary-discount" class="font-bold">- Rp 0</span>
+            <div id="summary-discount-row" class="hidden flex justify-between text-emerald-600 font-semibold">
+              <span>Diskon Promo (<span id="summary-promo-code"></span>)</span>
+              <span id="summary-discount">-Rp 0</span>
             </div>
             <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
-              <span class="font-extrabold text-slate-800">Total Pembayaran</span>
-              <span id="summary-total" class="text-base font-extrabold text-brand-700">Rp 21.000</span>
+              <span class="font-extrabold text-slate-900">Total Estimasi</span>
+              <span id="summary-total" class="text-base font-extrabold text-brand-600">Rp 22.200</span>
             </div>
           </div>
         </div>
 
         <!-- Modal Sticky Footer -->
-        <div class="p-4 border-t border-slate-100 bg-white flex items-center gap-3">
-          <button type="button" onclick="toggleSimulatedPayment()" id="btn-confirm-paid" class="px-3.5 py-3 rounded-2xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 transition shrink-0">
-            Tandai Lunas
-          </button>
-          <button type="button" onclick="submitOrder()" class="flex-1 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-lg shadow-brand-600/25 active:scale-95 transition flex items-center justify-center gap-2">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Buat Pesanan Sekarang
+        <div class="px-5 py-3.5 border-t border-slate-100 bg-white">
+          <button type="button" onclick="confirmOrder()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            Konfirmasi & Jadwalkan Jemput
           </button>
         </div>
       </div>
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden">
-      <div class="bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 backdrop-blur-md">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-        <span id="toast-message">Berhasil!</span>
-      </div>
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl items-center gap-2 whitespace-nowrap">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-message">Berhasil!</span>
     </div>
 
   </div>
 
-  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    const DELIVERY_RATE_PER_KM = 2000;
-
-    // Matriks jarak (km) dari tiap area pilihan ke lokasi outlet mitra
-    const DISTANCE_MATRIX = {
-      darussalam: {
-        p1: 0.6,
-        p2: 5.4,
-        p3: 6.2,
-        p4: 3.8,
-        p5: 7.5,
-      },
-      simpanglima: {
-        p1: 5.4,
-        p2: 0.7,
-        p3: 1.5,
-        p4: 3.6,
-        p5: 3.1,
-      },
-      peunayong: {
-        p1: 6.2,
-        p2: 1.5,
-        p3: 0.8,
-        p4: 4.3,
-        p5: 3.9,
-      },
-      uleekareng: {
-        p1: 3.8,
-        p2: 3.6,
-        p3: 4.3,
-        p4: 0.9,
-        p5: 6.1,
-      },
-      batoh: {
-        p1: 7.5,
-        p2: 3.1,
-        p3: 3.9,
-        p4: 6.1,
-        p5: 0.8,
-      }
-    };
-
-    const AREA_DEFAULT_ADDRESS = {
+    // ==================== DATA ====================
+    const areaAddresses = {
       darussalam: 'Jl. T. Nyak Arief Lr. Tunggai No. 12, Kopelma Darussalam, Banda Aceh',
-      simpanglima: 'Jl. T. Chik Ditiro No. 5, Simpang Lima, Kuta Alam, Banda Aceh',
-      peunayong: 'Jl. Ahmad Yani No. 24, Peunayong, Banda Aceh',
-      uleekareng: 'Jl. T. Iskandar No. 19, Ulee Kareng, Banda Aceh',
-      batoh: 'Jl. Mr. Mohd. Hasan No. 11, Batoh, Lueng Bata, Banda Aceh'
+      simpanglima: 'Jl. Teuku Daud Beureueh No. 45, Simpang Lima, Kuta Alam, Banda Aceh',
+      peunayong: 'Jl. Ahmad Yani No. 18, Peunayong, Kuta Alam, Banda Aceh',
+      uleekareng: 'Jl. Prof. Ali Hasyimi No. 8, Ulee Kareng, Banda Aceh',
+      batoh: 'Jl. Dr. Mr. Teuku H. Mohd. Hasan No. 22, Batoh, Lueng Bata, Banda Aceh'
     };
 
-    const PARTNERS = [
+    const partnersData = [
       {
         id: 'p1',
         name: 'Darussalam Clean & Fresh',
         area: 'darussalam',
-        areaLabel: 'Kopelma Darussalam',
-        address: 'Jl. T. Nyak Arief No. 45, Depan Gerbang USK, Banda Aceh',
-        gmaps: 'https://maps.google.com/?q=Kopelma+Darussalam+Banda+Aceh',
-        rating: 4.9,
-        reviews: 312,
+        badge: 'Favorit USK',
         tags: ['terdekat', 'mahasiswa', 'kilat'],
-        badge: 'Favorit Mahasiswa',
+        rating: 4.9,
+        reviews: 412,
+        distanceKm: 0.6,
+        queueLevel: 'ramai',
+        queueCount: 14,
+        address: 'Jl. Teuku Nyak Arief No. 88, Kopelma Darussalam',
+        gmaps: 'https://maps.google.com/?q=Kopelma+Darussalam+Banda+Aceh',
+        etaLabel: 'Selesai 4 Jam',
+        basePrice: 6000,
         services: [
-          { id: 'kiloan', name: 'Cuci Komplit Kiloan (Cuci + Setrika)', price: 7000, unit: 'kg', hours: 24 },
-          { id: 'kilat', name: 'Express Kilat 3 Jam', price: 15000, unit: 'kg', hours: 3 },
-          { id: 'lipat', name: 'Cuci Kering Lipat (Hemat Kos)', price: 5000, unit: 'kg', hours: 12 },
-          { id: 'sepatu', name: 'Deep Clean Sepatu Kanvas/Sneakers', price: 25000, unit: 'pasang', hours: 24 },
+          { id: 's1', name: 'Cuci Komplit Reguler (Kg)', price: 6000, unit: 'Kg', hours: 24, desc: 'Cuci + kering + setrika uap rapi' },
+          { id: 's2', name: 'Cuci Komplit Kilat 4 Jam (Kg)', price: 10000, unit: 'Kg', hours: 4, desc: 'Prioritas mahasiswa & buru-buru' },
+          { id: 's3', name: 'Cuci Kering Lipat (Kg)', price: 4500, unit: 'Kg', hours: 12, desc: 'Hemat tanpa setrika' }
         ]
       },
       {
         id: 'p2',
-        name: 'Simpang Lima Express Laundry',
+        name: 'Kuta Alam Express Laundry',
         area: 'simpanglima',
-        areaLabel: 'Simpang Lima & Kuta Alam',
-        address: 'Jl. T. Chik Ditiro No. 18, Kuta Alam, Banda Aceh',
-        gmaps: 'https://maps.google.com/?q=Simpang+Lima+Banda+Aceh',
+        badge: 'Kilat 3 Jam',
+        tags: ['terdekat', 'kilat', 'kantor'],
         rating: 4.8,
-        reviews: 204,
-        tags: ['kilat', 'kantor'],
-        badge: 'Setrika Uap Boiler',
+        reviews: 289,
+        distanceKm: 1.4,
+        queueLevel: 'sepi',
+        queueCount: 2,
+        address: 'Jl. Daud Beureueh No. 112, Simpang Lima, Kuta Alam',
+        gmaps: 'https://maps.google.com/?q=Simpang+Lima+Banda+Aceh',
+        etaLabel: 'Selesai 3 Jam',
+        basePrice: 8000,
         services: [
-          { id: 'kemeja', name: 'Cuci + Setrika Uap Kemeja Kantor', price: 10000, unit: 'pcs', hours: 6 },
-          { id: 'kilat', name: 'Express Kilat 3 Jam', price: 16000, unit: 'kg', hours: 3 },
-          { id: 'kiloan', name: 'Cuci Komplit Reguler', price: 8000, unit: 'kg', hours: 24 },
-          { id: 'jas', name: 'Dry Clean Jas / Blazer Dinas', price: 35000, unit: 'pcs', hours: 24 },
+          { id: 's1', name: 'Setrika Uap Kemeja Kantor (Pcs)', price: 4000, unit: 'Pcs', hours: 3, desc: 'Bebas kusut, siap pakai rapat' },
+          { id: 's2', name: 'Cuci Komplit Kilat 3 Jam (Kg)', price: 12000, unit: 'Kg', hours: 3, desc: 'Antiseptik & parfum premium' },
+          { id: 's3', name: 'Dry Clean Jas / Blazer (Pcs)', price: 25000, unit: 'Pcs', hours: 24, desc: 'Perawatan khusus bahan formal' }
         ]
       },
       {
         id: 'p3',
-        name: 'Peunayong Royal Care',
+        name: 'Peunayong Royal Wash',
         area: 'peunayong',
-        areaLabel: 'Peunayong & Jl. Ahmad Yani',
-        address: 'Jl. Ahmad Yani No. 88, Peunayong, Banda Aceh',
-        gmaps: 'https://maps.google.com/?q=Peunayong+Banda+Aceh',
-        rating: 4.9,
-        reviews: 178,
+        badge: 'Setrika Uap',
         tags: ['kantor', 'kilat'],
-        badge: 'Premium Care',
+        rating: 4.9,
+        reviews: 356,
+        distanceKm: 2.1,
+        queueLevel: 'sedang',
+        queueCount: 7,
+        address: 'Jl. Ahmad Yani No. 34, Peunayong',
+        gmaps: 'https://maps.google.com/?q=Peunayong+Banda+Aceh',
+        etaLabel: 'Selesai 5 Jam',
+        basePrice: 7500,
         services: [
-          { id: 'kiloan', name: 'Cuci Komplit Premium', price: 9000, unit: 'kg', hours: 12 },
-          { id: 'kilat', name: 'Kilat 4 Jam Rapi', price: 15000, unit: 'kg', hours: 4 },
-          { id: 'bedcover', name: 'Cuci Bedcover Queen/King', price: 30000, unit: 'pcs', hours: 24 },
+          { id: 's1', name: 'Cuci Komplit Kantor (Kg)', price: 7500, unit: 'Kg', hours: 12, desc: '1 mesin 1 pelanggan, wangi tahan lama' },
+          { id: 's2', name: 'Cuci Kilat 5 Jam (Kg)', price: 11000, unit: 'Kg', hours: 5, desc: 'Jemput antar prioritas pusat kota' },
+          { id: 's3', name: 'Cuci Sepatu Canvas/Sneakers (Psg)', price: 25000, unit: 'Psg', hours: 24, desc: 'Deep clean & deodorizer' }
         ]
       },
       {
         id: 'p4',
         name: 'Ulee Kareng Kos Laundry',
         area: 'uleekareng',
-        areaLabel: 'Ulee Kareng & Lambhuk',
-        address: 'Jl. T. Iskandar Simpang Tujuh, Ulee Kareng, Banda Aceh',
-        gmaps: 'https://maps.google.com/?q=Ulee+Kareng+Banda+Aceh',
-        rating: 4.7,
-        reviews: 145,
+        badge: 'Hemat Kos',
         tags: ['mahasiswa', 'terdekat'],
-        badge: 'Harga Anak Kos',
+        rating: 4.7,
+        reviews: 198,
+        distanceKm: 1.8,
+        queueLevel: 'sepi',
+        queueCount: 3,
+        address: 'Jl. Prof. Ali Hasyimi No. 21, Lambhuk, Ulee Kareng',
+        gmaps: 'https://maps.google.com/?q=Ulee+Kareng+Banda+Aceh',
+        etaLabel: 'Selesai 1 Hari',
+        basePrice: 5500,
         services: [
-          { id: 'kiloan', name: 'Cuci Komplit Kiloan Hemat', price: 6500, unit: 'kg', hours: 24 },
-          { id: 'lipat', name: 'Cuci Kering Lipat', price: 4500, unit: 'kg', hours: 18 },
-          { id: 'selimut', name: 'Cuci Selimut / Sprei', price: 15000, unit: 'pcs', hours: 24 },
+          { id: 's1', name: 'Paket Hemat Mahasiswa (Kg)', price: 5500, unit: 'Kg', hours: 24, desc: 'Cocok untuk cucian mingguan kos' },
+          { id: 's2', name: 'Cuci Bedcover / Selimut (Pcs)', price: 18000, unit: 'Pcs', hours: 24, desc: 'Bersih higienis & lembut' }
         ]
       },
       {
         id: 'p5',
-        name: 'Batoh Kilat Wash',
+        name: 'Batoh Prime Laundry & Dry',
         area: 'batoh',
-        areaLabel: 'Batoh & Lueng Bata',
-        address: 'Jl. Mr. Mohd. Hasan No. 22, Batoh, Banda Aceh',
-        gmaps: 'https://maps.google.com/?q=Batoh+Banda+Aceh',
+        badge: '1 Mesin 1 Org',
+        tags: ['kantor', 'mahasiswa'],
         rating: 4.8,
-        reviews: 98,
-        tags: ['kilat', 'kantor', 'mahasiswa'],
-        badge: 'Buka s/d 22.00',
+        reviews: 174,
+        distanceKm: 3.2,
+        queueLevel: 'ramai',
+        queueCount: 11,
+        address: 'Jl. Teuku Mohd. Hasan No. 70, Batoh, Lueng Bata',
+        gmaps: 'https://maps.google.com/?q=Batoh+Banda+Aceh',
+        etaLabel: 'Selesai 6 Jam',
+        basePrice: 6500,
         services: [
-          { id: 'kiloan', name: 'Cuci Komplit Reguler', price: 7000, unit: 'kg', hours: 24 },
-          { id: 'kilat', name: 'Express Kilat 3 Jam', price: 14000, unit: 'kg', hours: 3 },
-          { id: 'kemeja', name: 'Setrika Uap Saja', price: 5000, unit: 'kg', hours: 6 },
+          { id: 's1', name: 'Cuci Komplit Reguler (Kg)', price: 6500, unit: 'Kg', hours: 18, desc: 'Termasuk pewangi & lipat rapi' },
+          { id: 's2', name: 'Express 6 Jam (Kg)', price: 10500, unit: 'Kg', hours: 6, desc: 'Siap antar sore/malam hari' }
         ]
       }
     ];
 
-    const SOFTENERS = [
-      { id: 'none', name: 'Standar Mitra', desc: 'Termasuk gratis', price: 0 },
-      { id: 'molto-blue', name: 'Molto Blue', desc: 'Wangi segar lembut', price: 2000 },
-      { id: 'molto-pink', name: 'Molto Elegant Pink', desc: 'Aroma floral tahan lama', price: 2000 },
-      { id: 'downy-black', name: 'Downy Mystique', desc: 'Ekstra wangi mewah', price: 3000 },
+    const softenerOptions = [
+      { id: 'none', name: 'Tanpa Tambahan', price: 0 },
+      { id: 'downy', name: 'Downy Mystique', price: 2000 },
+      { id: 'molto', name: 'Molto Ultra Pure', price: 2000 },
+      { id: 'antibac', name: 'Antiseptik Dettol', price: 3000 }
     ];
 
-    const PERFUMES = [
-      { id: 'none', name: 'Standar Fresh', desc: 'Termasuk gratis', price: 0 },
-      { id: 'sakura', name: 'Sakura Blossom', desc: 'Lembut & manis', price: 2000 },
-      { id: 'snappy', name: 'Snappy Classic', desc: 'Wangi khas laundry', price: 2000 },
-      { id: 'ocean', name: 'Ocean Breeze', desc: 'Segar maskulin', price: 3000 },
+    const perfumeOptions = [
+      { id: 'none', name: 'Standar Outlet', price: 0 },
+      { id: 'ocean', name: 'Ocean Fresh', price: 2000 },
+      { id: 'sakura', name: 'Sakura Blossom', price: 2500 },
+      { id: 'oud', name: 'Soft Oud Premium', price: 3500 }
     ];
 
-    const PAYMENT_METHODS = [
-      {
-        id: 'qris',
-        name: 'QRIS',
-        desc: 'Scan semua e-wallet',
-        detail: 'Scan kode QRIS WashAja Banda Aceh (GoPay, OVO, DANA, ShopeePay, m-Banking). Verifikasi otomatis.'
-      },
-      {
-        id: 'bankaceh',
-        name: 'Bank Aceh Syariah',
-        desc: 'Transfer bebas biaya',
-        detail: 'No. Rek: <strong>010 02 01 004582-9</strong> a/n PT WashAja Kreatif Aceh.'
-      },
-      {
-        id: 'bsi',
-        name: 'BSI Mobile',
-        desc: 'Bank Syariah Indonesia',
-        detail: 'No. Rek: <strong>7189 4420 11</strong> a/n WashAja Banda Aceh.'
-      },
-      {
-        id: 'seabank',
-        name: 'SeaBank / COD',
-        desc: 'Transfer atau tunai',
-        detail: 'SeaBank: <strong>9012 4481 2290</strong> atau bayar tunai langsung ke kurir saat antar.'
-      }
+    const paymentMethods = [
+      { id: 'qris', name: 'QRIS Instan', desc: 'Scan BCA, BSI, GoPay, Dana, OVO', info: 'QR Code pembayaran muncul otomatis setelah pesanan dikonfirmasi. Verifikasi instan.' },
+      { id: 'bsi', name: 'Transfer BSI', desc: 'Bank Syariah Indonesia (Aceh)', info: 'Transfer ke VA BSI 9880-8126-9004-412 a.n. WashAja Banda Aceh.' },
+      { id: 'ewallet', name: 'DANA / GoPay', desc: 'Potong saldo dompet digital', info: 'Link pembayaran langsung dikirim ke nomor +62 812-6900-4412.' },
+      { id: 'cod', name: 'Tunai / COD', desc: 'Bayar saat cucian diantar', info: 'Siapkan uang pas atau bayar via QRIS kurir saat pengantaran selesai.' }
     ];
 
-    const TRACKING_STAGES = [
-      { title: 'Kurir Menjemput Cucian', desc: 'Kurir sedang menuju lokasi penjemputan Anda.' },
-      { title: 'Ditimbang & Dicek', desc: 'Cucian telah tiba di outlet & ditimbang digital.' },
-      { title: 'Proses Pencucian & Antiseptik', desc: '1 mesin 1 pelanggan dengan bilasan higienis.' },
-      { title: 'Pengeringan & Setrika Uap', desc: 'Disetrika rapi & disemprot parfum pilihan.' },
-      { title: 'Kurir Mengantar ke Lokasi', desc: 'Pesanan selesai dan sedang diantar ke alamat Anda.' },
+    const promoCodes = {
+      MAHASISWA20: { type: 'percent', value: 20, label: 'Diskon 20%' },
+      KANTOREX: { type: 'fixed', value: 5000, label: 'Potongan Rp 5.000' }
+    };
+
+    const trackingStages = [
+      { title: 'Pesanan Dikonfirmasi', desc: 'Kurir sedang menuju lokasi penjemputan' },
+      { title: 'Penimbangan Digital', desc: 'Cucian telah tiba & ditimbang di outlet' },
+      { title: 'Proses Pencucian & Antiseptik', desc: '1 mesin 1 pelanggan, bilas higienis' },
+      { title: 'Setrika Uap & Packing', desc: 'Pakaian disetrika uap & diberi parfum' },
+      { title: 'Diantar Kurir ke Alamat', desc: 'Menuju lokasi Anda di Banda Aceh' }
     ];
 
-    // ---------- STATE ----------
+    // ==================== STATE ====================
     let currentFilter = 'all';
     let selectedPartner = null;
     let selectedService = null;
     let orderQty = 3;
-    let selectedSoftener = SOFTENERS[0];
-    let selectedPerfume = PERFUMES[0];
-    let selectedPayment = PAYMENT_METHODS[0];
+    let selectedSoftener = softenerOptions[0];
+    let selectedPerfume = perfumeOptions[0];
+    let selectedPayment = paymentMethods[0];
     let appliedPromo = null;
-    let modalIsPaid = false;
 
-    let orders = [
+    let activeOrders = [
       {
         id: 'WA-8821',
         partnerName: 'Darussalam Clean & Fresh',
-        partnerAddress: 'Jl. T. Nyak Arief No. 45, Depan Gerbang USK',
-        gmaps: 'https://maps.google.com/?q=Kopelma+Darussalam+Banda+Aceh',
-        serviceName: 'Cuci Komplit Kiloan (Cuci + Setrika)',
+        serviceName: 'Cuci Komplit Kilat 4 Jam',
         qty: 4,
-        unit: 'kg',
-        softener: 'Molto Blue',
-        perfume: 'Sakura Blossom',
-        deliveryFee: 2000,
-        total: 34000,
-        paymentMethod: 'QRIS',
-        isPaid: true,
+        unit: 'Kg',
+        total: 41200,
+        paymentMethod: 'QRIS Instan',
+        paid: true,
         stageIndex: 2,
-        etaText: 'Hari ini, 16:30 WIB',
-        createdAt: 'Hari ini, 13:15 WIB'
+        eta: 'Hari ini, 16:30 WIB',
+        address: 'Jl. T. Nyak Arief Lr. Tunggai No. 12, Darussalam'
       }
     ];
-    let activeOrderId = orders[0].id;
+    let selectedOrderId = 'WA-8821';
 
-    // ---------- DISTANCE & ONGKIR HELPERS ----------
-    function getSelectedArea() {
-      return document.getElementById('area-selector').value;
+    // ==================== UTILS ====================
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    function getPartnerDistanceKm(partnerId, area = getSelectedArea()) {
-      const areaMap = DISTANCE_MATRIX[area] || DISTANCE_MATRIX.darussalam;
-      return areaMap[partnerId] ?? 1.5;
+    function getQueueBadge(level, count) {
+      if (level === 'sepi') {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Sepi (${count} antrian)
+        </span>`;
+      }
+      if (level === 'sedang') {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          Sedang (${count} antrian)
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+        Ramai (${count} antrian)
+      </span>`;
     }
 
-    function calculateDeliveryFee(km) {
-      return Math.round((km * DELIVERY_RATE_PER_KM) / 1000) * 1000;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
     }
 
-    // ---------- INIT ----------
-    document.addEventListener('DOMContentLoaded', () => {
-      updateClock();
-      setInterval(updateClock, 1000);
-      renderPartners();
-      renderHomeBanner();
-      renderTracking();
-      lucide.createIcons();
-    });
+    function copyPromoCode(code) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      const input = document.getElementById('order-promo-input');
+      if (input) input.value = code;
+      showToast(`Kode ${code} disalin!`);
+    }
 
-    // ---------- LIVE WIB CLOCK ----------
+    // ==================== LIVE CLOCK (WIB) ====================
     function updateClock() {
       const now = new Date();
       const timeStr = new Intl.DateTimeFormat('id-ID', {
@@ -832,118 +804,74 @@
       document.getElementById('live-date').textContent = dateStr;
     }
 
-    function formatRupiah(num) {
-      return 'Rp ' + num.toLocaleString('id-ID');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-    }
-
-    function copyPromoCode(code) {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code).catch(() => {});
-      }
-      showToast(`Kode promo ${code} disalin!`);
-    }
-
-    // ---------- NAVIGATION ----------
+    // ==================== NAVIGATION ====================
     function switchTab(tab) {
-      const views = ['home', 'tracking', 'promos', 'account'];
-      views.forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
-        const btn = document.getElementById(`nav-${v}`);
-        if (v === tab) {
-          btn.classList.add('text-brand-600');
+      ['home', 'tracking', 'promos', 'account'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
           btn.classList.remove('text-slate-400');
+          btn.classList.add('text-brand-600');
           btn.querySelector('span:last-child').classList.add('font-bold');
-          btn.querySelector('span:last-child').classList.remove('font-semibold');
         } else {
-          btn.classList.remove('text-brand-600');
           btn.classList.add('text-slate-400');
+          btn.classList.remove('text-brand-600');
           btn.querySelector('span:last-child').classList.remove('font-bold');
-          btn.querySelector('span:last-child').classList.add('font-semibold');
         }
       });
       if (tab === 'tracking') renderTracking();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
     }
 
-    // ---------- PERSONA ----------
-    function setPersona(role) {
-      document.getElementById('profile-badge').textContent = role;
-      const btnMhs = document.getElementById('btn-persona-mhs');
-      const btnKantor = document.getElementById('btn-persona-kantor');
-      if (role === 'Mahasiswa USK') {
-        btnMhs.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition';
-        btnKantor.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition';
-      } else {
-        btnKantor.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition';
-        btnMhs.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition';
-      }
-      showToast(`Status diubah ke ${role}`);
-    }
-
-    // ---------- FILTER & PARTNERS ----------
     function handleAreaChange() {
-      const area = getSelectedArea();
+      const area = document.getElementById('area-selector').value;
       const addrInput = document.getElementById('order-address');
-      if (addrInput && AREA_DEFAULT_ADDRESS[area]) {
-        addrInput.value = AREA_DEFAULT_ADDRESS[area];
+      if (addrInput && areaAddresses[area]) {
+        addrInput.value = areaAddresses[area];
       }
       renderPartners();
-      if (selectedPartner && !document.getElementById('order-modal').classList.contains('hidden')) {
-        const km = getPartnerDistanceKm(selectedPartner.id, area);
-        document.getElementById('modal-partner-distance').textContent = `${km.toFixed(1)} km`;
-        updateOrderSummary();
-      }
-      const sel = document.getElementById('area-selector');
-      showToast(`Lokasi & ongkir diperbarui ke ${sel.options[sel.selectedIndex].text.split(' (')[0]}`);
+      showToast('Lokasi jemput diperbarui');
     }
 
+    function setPersona(label) {
+      document.getElementById('profile-badge').textContent = label;
+      const mhsBtn = document.getElementById('btn-persona-mhs');
+      const ktrBtn = document.getElementById('btn-persona-kantor');
+      if (label === 'Mahasiswa USK') {
+        mhsBtn.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition';
+        ktrBtn.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition';
+      } else {
+        ktrBtn.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition';
+        mhsBtn.className = 'p-3 rounded-xl border border-slate-200 bg-white text-left transition';
+      }
+      showToast(`Mode profil: ${label}`);
+    }
+
+    // ==================== PARTNERS RENDER ====================
     function setFilter(filter) {
       currentFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.filter === filter) {
-          btn.className = 'filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white shadow-sm whitespace-nowrap transition';
-        } else {
-          btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition';
-        }
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white shadow-sm whitespace-nowrap transition'
+          : 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition';
       });
       renderPartners();
     }
 
     function renderPartners() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const area = getSelectedArea();
-
-      let filtered = PARTNERS
-        .map(p => {
-          const km = getPartnerDistanceKm(p.id, area);
-          return { ...p, distanceKm: km, deliveryFee: calculateDeliveryFee(km) };
-        })
-        .filter(p => {
-          const matchFilter = currentFilter === 'all' || p.tags.includes(currentFilter);
-          const matchQuery = !q || p.name.toLowerCase().includes(q) || p.areaLabel.toLowerCase().includes(q) || p.address.toLowerCase().includes(q);
-          return matchFilter && matchQuery;
-        });
-
-      filtered.sort((a, b) => a.distanceKm - b.distanceKm);
+      const query = (document.getElementById('search-input').value || '').toLowerCase();
+      const filtered = partnersData.filter(p => {
+        const matchesFilter = currentFilter === 'all' || p.tags.includes(currentFilter);
+        const matchesQuery = !query || p.name.toLowerCase().includes(query) || p.address.toLowerCase().includes(query);
+        return matchesFilter && matchesQuery;
+      });
 
       document.getElementById('partner-count').textContent = `${filtered.length} Mitra`;
       const container = document.getElementById('partners-list');
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
-            <p class="text-xs font-bold text-slate-600">Mitra tidak ditemukan</p>
-            <p class="text-[11px] text-slate-400 mt-1">Coba kata kunci atau filter lain.</p>
-          </div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 text-xs text-slate-500">Mitra laundry tidak ditemukan. Coba ubah kata kunci atau filter.</div>`;
         return;
       }
 
@@ -951,192 +879,163 @@
         <div onclick="openOrderModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-brand-200 transition space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md">${p.badge}</span>
-                ${p.distanceKm <= 1.2 ? '<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">Dekat Kamu</span>' : ''}
+                <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${p.etaLabel}</span>
+                ${getQueueBadge(p.queueLevel, p.queueCount)}
               </div>
-              <h4 class="text-sm font-extrabold text-slate-900 mt-1 truncate">${p.name}</h4>
-              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${p.address}</p>
+              <h4 class="text-sm font-extrabold text-slate-900 truncate">${p.name}</h4>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${p.address}</p>
             </div>
             <div class="text-right shrink-0">
-              <span class="inline-flex items-center gap-0.5 text-xs font-extrabold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg">★ ${p.rating}</span>
-              <p class="text-[10px] font-semibold text-slate-500 mt-1">${p.distanceKm.toFixed(1)} km • Ongkir ${formatRupiah(p.deliveryFee)}</p>
+              <div class="inline-flex items-center gap-0.5 text-xs font-extrabold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg">
+                ★ ${p.rating}
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">${p.reviews} ulasan</p>
             </div>
           </div>
 
           <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
-            <div>
-              <p class="text-[10px] text-slate-400">Mulai dari</p>
-              <p class="text-xs font-extrabold text-brand-700">${formatRupiah(Math.min(...p.services.map(s => s.price)))} <span class="font-medium text-slate-400">/ ${p.services[0].unit}</span></p>
+            <div class="flex items-center gap-3 text-[11px] text-slate-600">
+              <span class="font-semibold flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-brand-600"></i> ${p.distanceKm} km</span>
+              <span class="text-slate-300">•</span>
+              <span>Mulai <strong class="text-slate-900">${formatRupiah(p.basePrice)}</strong></span>
             </div>
-            <button class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-sm hover:bg-brand-700 active:scale-95 transition">
-              Pesan Jemput
-            </button>
+            <span class="text-xs font-bold text-brand-600 flex items-center gap-1">
+              Pesan <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </span>
           </div>
         </div>
       `).join('');
+
+      lucide.createIcons();
     }
 
-    // ---------- ORDER MODAL ----------
+    // ==================== ORDER MODAL ====================
     function openOrderModal(partnerId) {
-      const basePartner = PARTNERS.find(p => p.id === partnerId);
-      if (!basePartner) return;
-
-      const km = getPartnerDistanceKm(basePartner.id, getSelectedArea());
-      selectedPartner = {
-        ...basePartner,
-        distanceKm: km,
-        deliveryFee: calculateDeliveryFee(km)
-      };
+      selectedPartner = partnersData.find(p => p.id === partnerId);
+      if (!selectedPartner) return;
 
       selectedService = selectedPartner.services[0];
-      orderQty = selectedService.unit === 'kg' ? 3 : 1;
-      selectedSoftener = SOFTENERS[0];
-      selectedPerfume = PERFUMES[0];
-      selectedPayment = PAYMENT_METHODS[0];
+      orderQty = 3;
+      selectedSoftener = softenerOptions[0];
+      selectedPerfume = perfumeOptions[0];
+      selectedPayment = paymentMethods[0];
       appliedPromo = null;
-      modalIsPaid = false;
 
       document.getElementById('order-promo-input').value = '';
       document.getElementById('modal-partner-badge').textContent = selectedPartner.badge;
-      document.getElementById('modal-partner-distance').textContent = `${selectedPartner.distanceKm.toFixed(1)} km`;
-      document.getElementById('modal-partner-rating').textContent = `★ ${selectedPartner.rating} (${selectedPartner.reviews})`;
+      document.getElementById('modal-partner-distance').textContent = `${selectedPartner.distanceKm} km`;
+      document.getElementById('modal-partner-rating').textContent = `★ ${selectedPartner.rating}`;
+      document.getElementById('modal-partner-queue').innerHTML = getQueueBadge(selectedPartner.queueLevel, selectedPartner.queueCount);
       document.getElementById('modal-partner-name').textContent = selectedPartner.name;
       document.getElementById('modal-partner-address').textContent = selectedPartner.address;
       document.getElementById('modal-gmaps-link').href = selectedPartner.gmaps;
 
-      renderModalServices();
-      renderModalAddons();
-      renderModalPayments();
-      updatePaymentIndicator();
+      renderModalOptions();
       updateOrderSummary();
-
       document.getElementById('order-modal').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
       lucide.createIcons();
     }
 
     function closeOrderModal() {
       document.getElementById('order-modal').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
     }
 
-    function renderModalServices() {
-      const container = document.getElementById('modal-services-list');
-      container.innerHTML = selectedPartner.services.map(s => {
+    function renderModalOptions() {
+      document.getElementById('modal-services-list').innerHTML = selectedPartner.services.map(s => {
         const active = selectedService.id === s.id;
         return `
-          <button type="button" onclick="selectService('${s.id}')" class="w-full text-left p-3 rounded-2xl border-2 transition flex items-center justify-between gap-2 ${active ? 'border-brand-600 bg-brand-50/60' : 'border-slate-200 bg-white hover:border-slate-300'}">
+          <button type="button" onclick="selectService('${s.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${active ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200 bg-white'}">
             <div>
-              <p class="text-xs font-extrabold text-slate-800">${s.name}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Estimasi selesai ± ${s.hours} jam</p>
+              <p class="text-xs font-bold text-slate-900">${s.name}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${s.desc}</p>
             </div>
-            <div class="text-right shrink-0">
-              <p class="text-xs font-extrabold text-brand-700">${formatRupiah(s.price)}</p>
-              <p class="text-[10px] text-slate-400">per ${s.unit}</p>
-            </div>
-          </button>`;
+            <span class="text-xs font-extrabold text-brand-700 shrink-0">${formatRupiah(s.price)}</span>
+          </button>
+        `;
       }).join('');
+
+      document.getElementById('modal-softener-list').innerHTML = softenerOptions.map(o => {
+        const active = selectedSoftener.id === o.id;
+        return `
+          <button type="button" onclick="selectSoftener('${o.id}')" class="p-2 rounded-xl border text-left transition ${active ? 'border-brand-600 bg-white shadow-xs' : 'border-sky-100 bg-white/60'}">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${o.name}</p>
+            <p class="text-[10px] text-brand-600 font-semibold">${o.price === 0 ? 'Gratis' : '+' + formatRupiah(o.price)}</p>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('modal-perfume-list').innerHTML = perfumeOptions.map(o => {
+        const active = selectedPerfume.id === o.id;
+        return `
+          <button type="button" onclick="selectPerfume('${o.id}')" class="p-2 rounded-xl border text-left transition ${active ? 'border-brand-600 bg-white shadow-xs' : 'border-sky-100 bg-white/60'}">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${o.name}</p>
+            <p class="text-[10px] text-brand-600 font-semibold">${o.price === 0 ? 'Gratis' : '+' + formatRupiah(o.price)}</p>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('modal-payment-list').innerHTML = paymentMethods.map(m => {
+        const active = selectedPayment.id === m.id;
+        return `
+          <button type="button" onclick="selectPayment('${m.id}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-brand-600 bg-white shadow-xs' : 'border-slate-200 bg-white/60'}">
+            <p class="text-xs font-bold text-slate-800">${m.name}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5 leading-tight">${m.desc}</p>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('modal-payment-instruction').innerHTML = `
+        <p class="font-bold text-slate-800">${selectedPayment.name}</p>
+        <p class="text-[11px] text-slate-600">${selectedPayment.info}</p>
+      `;
+
+      const indicator = document.getElementById('modal-payment-indicator');
+      if (selectedPayment.id === 'cod') {
+        indicator.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        indicator.innerHTML = '● Bayar Saat Antar';
+      } else {
+        indicator.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        indicator.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Menunggu Pembayaran';
+      }
+    }
+
+    function selectService(id) {
+      selectedService = selectedPartner.services.find(s => s.id === id);
       document.getElementById('qty-label').textContent = `Perkiraan Jumlah (${selectedService.unit})`;
-      document.getElementById('order-qty').textContent = orderQty;
-    }
-
-    function selectService(serviceId) {
-      selectedService = selectedPartner.services.find(s => s.id === serviceId);
-      orderQty = selectedService.unit === 'kg' ? 3 : 1;
-      renderModalServices();
+      renderModalOptions();
       updateOrderSummary();
-    }
-
-    function adjustQty(delta) {
-      orderQty = Math.max(1, orderQty + delta);
-      document.getElementById('order-qty').textContent = orderQty;
-      updateOrderSummary();
-    }
-
-    function renderModalAddons() {
-      document.getElementById('modal-softener-list').innerHTML = SOFTENERS.map(item => {
-        const active = selectedSoftener.id === item.id;
-        return `
-          <button type="button" onclick="selectSoftener('${item.id}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-brand-600 bg-white shadow-sm ring-1 ring-brand-600' : 'border-sky-100 bg-white/70'}">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${item.name}</p>
-            <p class="text-[10px] text-brand-600 font-semibold">${item.price === 0 ? 'Gratis' : '+' + formatRupiah(item.price)}</p>
-          </button>`;
-      }).join('');
-
-      document.getElementById('modal-perfume-list').innerHTML = PERFUMES.map(item => {
-        const active = selectedPerfume.id === item.id;
-        return `
-          <button type="button" onclick="selectPerfume('${item.id}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-brand-600 bg-white shadow-sm ring-1 ring-brand-600' : 'border-sky-100 bg-white/70'}">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${item.name}</p>
-            <p class="text-[10px] text-brand-600 font-semibold">${item.price === 0 ? 'Gratis' : '+' + formatRupiah(item.price)}</p>
-          </button>`;
-      }).join('');
     }
 
     function selectSoftener(id) {
-      selectedSoftener = SOFTENERS.find(s => s.id === id);
-      renderModalAddons();
+      selectedSoftener = softenerOptions.find(o => o.id === id);
+      renderModalOptions();
       updateOrderSummary();
     }
 
     function selectPerfume(id) {
-      selectedPerfume = PERFUMES.find(p => p.id === id);
-      renderModalAddons();
+      selectedPerfume = perfumeOptions.find(o => o.id === id);
+      renderModalOptions();
       updateOrderSummary();
     }
 
-    function renderModalPayments() {
-      document.getElementById('modal-payment-list').innerHTML = PAYMENT_METHODS.map(pm => {
-        const active = selectedPayment.id === pm.id;
-        return `
-          <button type="button" onclick="selectPayment('${pm.id}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-brand-600 bg-white ring-1 ring-brand-600 shadow-sm' : 'border-slate-200 bg-white/70'}">
-            <p class="text-xs font-extrabold text-slate-800">${pm.name}</p>
-            <p class="text-[10px] text-slate-500">${pm.desc}</p>
-          </button>`;
-      }).join('');
-
-      document.getElementById('modal-payment-instruction').innerHTML = `
-        <p class="font-bold text-slate-700">${selectedPayment.name}</p>
-        <p class="text-[11px] text-slate-600 leading-relaxed">${selectedPayment.detail}</p>
-      `;
-    }
-
     function selectPayment(id) {
-      selectedPayment = PAYMENT_METHODS.find(p => p.id === id);
-      renderModalPayments();
+      selectedPayment = paymentMethods.find(m => m.id === id);
+      renderModalOptions();
     }
 
-    function toggleSimulatedPayment() {
-      modalIsPaid = !modalIsPaid;
-      updatePaymentIndicator();
-      showToast(modalIsPaid ? 'Status diubah: Lunas' : 'Status diubah: Menunggu Pembayaran');
-    }
-
-    function updatePaymentIndicator() {
-      const badge = document.getElementById('modal-payment-indicator');
-      const btn = document.getElementById('btn-confirm-paid');
-      if (modalIsPaid) {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Lunas';
-        btn.textContent = 'Sudah Lunas';
-        btn.className = 'px-3.5 py-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-700 shrink-0';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Menunggu Pembayaran';
-        btn.textContent = 'Tandai Lunas';
-        btn.className = 'px-3.5 py-3 rounded-2xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 transition shrink-0';
-      }
+    function adjustQty(delta) {
+      orderQty = Math.max(1, Math.min(30, orderQty + delta));
+      document.getElementById('order-qty').textContent = orderQty;
+      updateOrderSummary();
     }
 
     function applyOrderPromo() {
-      const code = document.getElementById('order-promo-input').value.trim().toUpperCase();
-      if (code === 'MAHASISWA20') {
-        appliedPromo = { code, type: 'percent', value: 20 };
-        showToast('Promo MAHASISWA20 diterapkan (Diskon 20%)');
-      } else if (code === 'KANTOREX') {
-        appliedPromo = { code, type: 'flat', value: 5000 };
-        showToast('Promo KANTOREX diterapkan (Potongan Rp 5.000)');
+      const code = (document.getElementById('order-promo-input').value || '').trim().toUpperCase();
+      if (promoCodes[code]) {
+        appliedPromo = { code, ...promoCodes[code] };
+        showToast(`Promo ${code} diterapkan!`);
       } else {
         appliedPromo = null;
         showToast('Kode promo tidak valid');
@@ -1144,199 +1043,185 @@
       updateOrderSummary();
     }
 
-    function computeEta() {
-      const now = new Date();
-      const slot = document.getElementById('order-pickup-slot').value;
-      const extraHours = slot === '1' ? 1 : slot === '2' ? 2 : 0;
-      const totalHours = selectedService.hours + extraHours;
-      const eta = new Date(now.getTime() + totalHours * 3600 * 1000);
-
-      const isToday = eta.toDateString() === now.toDateString();
-      const dayLabel = isToday ? 'Hari ini' : new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'short' }).format(eta);
-      const timeLabel = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(eta).replace(/\./g, ':');
-
-      return { text: `${dayLabel}, ${timeLabel} WIB`, hours: totalHours };
-    }
-
     function updateOrderSummary() {
-      const km = getPartnerDistanceKm(selectedPartner.id, getSelectedArea());
-      const deliveryFee = calculateDeliveryFee(km);
-
+      if (!selectedPartner || !selectedService) return;
       const subtotal = selectedService.price * orderQty;
       const addon = selectedSoftener.price + selectedPerfume.price;
-      let discount = 0;
+      const shipping = Math.round(selectedPartner.distanceKm * 2000);
 
+      let discount = 0;
       if (appliedPromo) {
         discount = appliedPromo.type === 'percent'
           ? Math.round((subtotal + addon) * (appliedPromo.value / 100))
-          : Math.min(appliedPromo.value, subtotal + addon);
+          : appliedPromo.value;
       }
-
-      const total = Math.max(0, subtotal + addon + deliveryFee - discount);
-      const eta = computeEta();
+      const total = Math.max(0, subtotal + addon + shipping - discount);
 
       document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
       document.getElementById('summary-addon').textContent = formatRupiah(addon);
-      document.getElementById('summary-delivery-label').textContent = `Ongkir (${km.toFixed(1)} km × Rp 2.000)`;
-      document.getElementById('summary-delivery').textContent = formatRupiah(deliveryFee);
-      document.getElementById('summary-total').textContent = formatRupiah(total);
-      document.getElementById('modal-eta-text').textContent = eta.text;
-      document.getElementById('modal-duration-badge').textContent = `± ${eta.hours} Jam`;
+      document.getElementById('summary-distance').textContent = `${selectedPartner.distanceKm} km`;
+      document.getElementById('summary-shipping').textContent = formatRupiah(shipping);
 
       const discRow = document.getElementById('summary-discount-row');
-      if (discount > 0) {
+      if (discount > 0 && appliedPromo) {
         discRow.classList.remove('hidden');
-        document.getElementById('summary-discount').textContent = `- ${formatRupiah(discount)}`;
+        document.getElementById('summary-promo-code').textContent = appliedPromo.code;
+        document.getElementById('summary-discount').textContent = '-' + formatRupiah(discount);
       } else {
         discRow.classList.add('hidden');
       }
+
+      document.getElementById('summary-total').textContent = formatRupiah(total);
+
+      const pickupSlot = document.getElementById('order-pickup-slot').value;
+      const delayHours = pickupSlot === 'now' ? 0 : pickupSlot === '1' ? 1 : 2;
+      const etaDate = new Date(Date.now() + (selectedService.hours + delayHours) * 3600000);
+      const etaTime = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(etaDate).replace(/\./g, ':');
+      const isToday = etaDate.getDate() === new Date().getDate();
+      document.getElementById('modal-eta-text').textContent = `${isToday ? 'Hari ini' : 'Besok'}, ${etaTime} WIB`;
+      document.getElementById('modal-duration-badge').textContent = `± ${selectedService.hours} Jam`;
+
+      return total;
     }
 
-    function submitOrder() {
-      const km = getPartnerDistanceKm(selectedPartner.id, getSelectedArea());
-      const deliveryFee = calculateDeliveryFee(km);
-      const subtotal = selectedService.price * orderQty;
-      const addon = selectedSoftener.price + selectedPerfume.price;
-      const discount = appliedPromo
-        ? (appliedPromo.type === 'percent' ? Math.round((subtotal + addon) * 0.2) : Math.min(5000, subtotal + addon))
-        : 0;
-      const total = Math.max(0, subtotal + addon + deliveryFee - discount);
-      const eta = computeEta();
-
+    function confirmOrder() {
+      const total = updateOrderSummary();
+      const orderId = 'WA-' + Math.floor(1000 + Math.random() * 9000);
       const newOrder = {
-        id: 'WA-' + Math.floor(1000 + Math.random() * 9000),
+        id: orderId,
         partnerName: selectedPartner.name,
-        partnerAddress: selectedPartner.address,
-        gmaps: selectedPartner.gmaps,
         serviceName: selectedService.name,
         qty: orderQty,
         unit: selectedService.unit,
-        softener: selectedSoftener.name,
-        perfume: selectedPerfume.name,
-        deliveryFee,
         total,
         paymentMethod: selectedPayment.name,
-        isPaid: modalIsPaid,
+        paid: selectedPayment.id !== 'cod',
         stageIndex: 0,
-        etaText: eta.text,
-        createdAt: 'Baru saja'
+        eta: document.getElementById('modal-eta-text').textContent,
+        address: document.getElementById('order-address').value
       };
 
-      orders.unshift(newOrder);
-      activeOrderId = newOrder.id;
+      activeOrders.unshift(newOrder);
+      selectedOrderId = orderId;
+      updateActiveBanner();
       closeOrderModal();
-      renderHomeBanner();
-      renderTracking();
+      showToast(`Pesanan #${orderId} berhasil dibuat!`);
       switchTab('tracking');
-      showToast(`Pesanan #${newOrder.id} berhasil dibuat!`);
     }
 
-    // ---------- HOME ACTIVE BANNER & TRACKING ----------
-    function renderHomeBanner() {
-      const banner = document.getElementById('home-active-banner');
-      document.getElementById('nav-badge-count').textContent = orders.length;
-      if (orders.length === 0) {
-        banner.classList.add('hidden');
-        return;
-      }
-      const latest = orders[0];
-      banner.classList.remove('hidden');
+    // ==================== TRACKING ====================
+    function updateActiveBanner() {
+      const latest = activeOrders[0];
+      if (!latest) return;
+      document.getElementById('nav-badge-count').textContent = activeOrders.length;
       document.getElementById('banner-order-id').textContent = `#${latest.id}`;
-      document.getElementById('banner-stage-title').textContent = TRACKING_STAGES[latest.stageIndex].title;
-      document.getElementById('banner-eta-text').textContent = `Estimasi selesai: ${latest.etaText}`;
-      const payBadge = document.getElementById('banner-payment-badge');
-      payBadge.className = latest.isPaid
+      document.getElementById('banner-stage-title').textContent = trackingStages[latest.stageIndex].title;
+      document.getElementById('banner-eta-text').textContent = `Estimasi selesai: ${latest.eta}`;
+      document.getElementById('banner-payment-badge').textContent = latest.paid ? '● Lunas' : '● COD';
+      document.getElementById('banner-payment-badge').className = latest.paid
         ? 'text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full'
         : 'text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full';
-      payBadge.textContent = latest.isPaid ? '● Lunas' : '● Belum Bayar';
     }
 
-    function renderTracking() {
-      const tabsEl = document.getElementById('order-selector-tabs');
-      const container = document.getElementById('tracking-detail-container');
-
-      tabsEl.innerHTML = orders.map(o => `
-        <button onclick="selectActiveOrder('${o.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${o.id === activeOrderId ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
-          #${o.id}
-        </button>`).join('');
-
-      const order = orders.find(o => o.id === activeOrderId) || orders[0];
-      if (!order) return;
-
-      const stepsHtml = TRACKING_STAGES.map((st, idx) => {
-        const done = idx < order.stageIndex;
-        const current = idx === order.stageIndex;
-        return `
-          <div class="flex gap-3 relative pb-4 last:pb-0">
-            ${idx < TRACKING_STAGES.length - 1 ? `<div class="absolute left-[11px] top-6 bottom-0 w-0.5 ${done ? 'bg-brand-600' : 'bg-slate-200'}"></div>` : ''}
-            <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 z-10 ${done ? 'bg-brand-600 text-white' : current ? 'bg-brand-100 border-2 border-brand-600 text-brand-600' : 'bg-slate-100 text-slate-400'}">
-              ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : `<span class="w-2 h-2 rounded-full ${current ? 'bg-brand-600 animate-pulse' : 'bg-slate-300'}"></span>`}
-            </div>
-            <div>
-              <p class="text-xs font-extrabold ${current || done ? 'text-slate-900' : 'text-slate-400'}">${st.title}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${st.desc}</p>
-            </div>
-          </div>`;
-      }).join('');
-
-      container.innerHTML = `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold text-brand-700">#${order.id}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${order.isPaid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-                  ${order.isPaid ? '● Lunas' : '● Menunggu Bayar'}
-                </span>
-              </div>
-              <h3 class="text-sm font-extrabold text-slate-900 mt-1">${order.partnerName}</h3>
-              <p class="text-[11px] text-slate-500">${order.serviceName} • ${order.qty} ${order.unit}</p>
-            </div>
-            <div class="text-right">
-              <p class="text-[10px] text-slate-400">${order.paymentMethod}</p>
-              <p class="text-sm font-extrabold text-slate-900">${formatRupiah(order.total)}</p>
-            </div>
-          </div>
-
-          <div class="bg-sky-50/70 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
-            <span class="text-slate-600">Pelembut: <strong class="text-slate-800">${order.softener}</strong></span>
-            <span class="text-slate-600">Parfum: <strong class="text-slate-800">${order.perfume}</strong></span>
-          </div>
-
-          <div class="pt-2 border-t border-slate-100">
-            ${stepsHtml}
-          </div>
-
-          <div class="flex gap-2 pt-2">
-            <button onclick="advanceOrderStage('${order.id}')" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-sm hover:bg-brand-700 active:scale-95 transition">
-              Simulasi Tahap Berikutnya
-            </button>
-            <a href="${order.gmaps}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Peta
-            </a>
-          </div>
-        </div>`;
-
-      lucide.createIcons();
-    }
-
-    function selectActiveOrder(id) {
-      activeOrderId = id;
+    function selectTrackingOrder(id) {
+      selectedOrderId = id;
       renderTracking();
     }
 
     function advanceOrderStage(id) {
-      const order = orders.find(o => o.id === id);
-      if (!order) return;
-      if (order.stageIndex < TRACKING_STAGES.length - 1) {
+      const order = activeOrders.find(o => o.id === id);
+      if (order && order.stageIndex < trackingStages.length - 1) {
         order.stageIndex += 1;
-        showToast(`Status diperbarui: ${TRACKING_STAGES[order.stageIndex].title}`);
-      } else {
-        showToast('Pesanan sudah berada di tahap akhir (Pengantaran).');
+        updateActiveBanner();
+        renderTracking();
+        showToast(`Status diperbarui: ${trackingStages[order.stageIndex].title}`);
       }
-      renderHomeBanner();
-      renderTracking();
     }
+
+    function renderTracking() {
+      const tabsEl = document.getElementById('order-selector-tabs');
+      tabsEl.innerHTML = activeOrders.map(o => {
+        const active = o.id === selectedOrderId;
+        return `
+          <button onclick="selectTrackingOrder('${o.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+            #${o.id} • ${o.partnerName.split(' ')[0]}
+          </button>
+        `;
+      }).join('');
+
+      const order = activeOrders.find(o => o.id === selectedOrderId) || activeOrders[0];
+      if (!order) return;
+
+      document.getElementById('tracking-detail-container').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">#${order.id}</span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">${order.partnerName}</h3>
+              <p class="text-xs text-slate-500">${order.serviceName} • ${order.qty} ${order.unit}</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${order.paid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+              ${order.paid ? '● Lunas' : '● COD'}
+            </span>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between text-xs">
+            <div>
+              <p class="text-[10px] text-slate-500 font-semibold uppercase">Total (${order.paymentMethod})</p>
+              <p class="font-extrabold text-slate-900">${formatRupiah(order.total)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-500 font-semibold uppercase">Estimasi Selesai</p>
+              <p class="font-bold text-brand-600">${order.eta}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Tahapan Pencucian</h4>
+            ${order.stageIndex < trackingStages.length - 1
+              ? `<button onclick="advanceOrderStage('${order.id}')" class="text-[11px] font-bold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg hover:bg-brand-100">Simulasi Tahap Berikutnya</button>`
+              : `<span class="text-[11px] font-bold text-emerald-600">Selesai ✓</span>`
+            }
+          </div>
+
+          <div class="space-y-4">
+            ${trackingStages.map((st, idx) => {
+              const done = idx < order.stageIndex;
+              const current = idx === order.stageIndex;
+              return `
+                <div class="flex gap-3">
+                  <div class="flex flex-col items-center">
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${done ? 'bg-emerald-500 text-white' : current ? 'bg-brand-600 text-white ring-4 ring-brand-100' : 'bg-slate-200 text-slate-500'}">
+                      ${done ? '✓' : idx + 1}
+                    </div>
+                    ${idx < trackingStages.length - 1 ? `<div class="w-0.5 flex-1 my-1 ${done ? 'bg-emerald-400' : 'bg-slate-200'}"></div>` : ''}
+                  </div>
+                  <div class="pb-1">
+                    <p class="text-xs font-bold ${current ? 'text-brand-700' : done ? 'text-slate-800' : 'text-slate-400'}">${st.title}</p>
+                    <p class="text-[11px] text-slate-500">${st.desc}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ==================== INIT ====================
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderPartners();
+    updateActiveBanner();
+    lucide.createIcons();
   </script>
 </body>
 </html>
